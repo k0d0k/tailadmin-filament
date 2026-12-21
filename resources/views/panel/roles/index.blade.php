@@ -48,8 +48,8 @@
                                         {{ $role->scopeLabel() }}
                                     </span>
                                 </td>
-                                <td>{{ \App\Support\Panel\Html::text($role->description) }}</td>
-                                <td class="text-center">{{ \App\Support\Panel\Html::count($role->users_count) }}</td>
+                                <td>{!! \App\Support\Panel\Html::text($role->description) !!}</td>
+                                <td class="text-center">{!! \App\Support\Panel\Html::count($role->users_count) !!}</td>
                                 <td class="text-center">
                                     <a href="{{ route('panel.roles.access', $role) }}"
                                        class="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-brand-600 hover:bg-brand-50 dark:text-brand-400 dark:hover:bg-brand-500/10">

@@ -1,7 +1,9 @@
 @php
+    use App\Models\Menu;
     use App\Support\Acl;
     use App\Support\Panel\PanelMenu;
     use App\Support\Panel\ResourceRegistry;
+    use Illuminate\Support\Facades\Schema;
 
     $user = auth()->user();
     $canGenerate = $user?->hasRole(Acl::SUPER_ADMIN_ROLE) || ($user?->checkPermissionTo('generate_crud') ?? false);
@@ -9,13 +11,14 @@
     $canReport = $user?->hasRole(Acl::SUPER_ADMIN_ROLE) || ($user?->checkPermissionTo('manage_report') ?? false);
     $canAudit = $user?->can('viewAny', App\Models\Audit::class) ?? false;
 
-    // Prefer the DB driven menu; fall back to the resource registry so the
-    // sidebar keeps working before the seeder has run.
+    // Prefer the DB driven menu. The resource registry is only a fallback for
+    // setups where the `menus` table has not been seeded yet: an empty result
+    // for a role without menu grants is intentional and must not be replaced.
     $sections = PanelMenu::sections($user);
 
-    if ($sections === []) {
-        $sections = [];
+    $menuTableEmpty = ! Schema::hasTable('menus') || ! Menu::query()->exists();
 
+    if ($sections === [] && $menuTableEmpty) {
         foreach (ResourceRegistry::grouped() as $group => $items) {
             $visible = array_values(array_filter($items, fn ($item) => $user?->can('viewAny', $item['model'])));
 
@@ -34,6 +37,65 @@
                 ];
             }, $visible);
         }
+    }
+
+    // Built-in "Sistem" links. They are merged into the database driven group
+    // carrying the same label and any link whose URL is already rendered is
+    // dropped, so the sidebar never shows the same menu (or its group) twice.
+    $systemLinks = [];
+
+    if ($canBuildMenu) {
+        $systemLinks[] = [
+            'title' => __('ui.menu_builder.title'),
+            'icon' => 'bars-3',
+            'url' => route('panel.menu-builder'),
+            'active' => request()->routeIs('panel.menu-builder'),
+        ];
+    }
+
+    if ($canReport) {
+        $systemLinks[] = [
+            'title' => __('ui.report_builder.title'),
+            'icon' => 'chart-bar',
+            'url' => route('panel.report-builder'),
+            'active' => request()->routeIs('panel.report-builder'),
+        ];
+    }
+
+    if ($canAudit) {
+        $systemLinks[] = [
+            'title' => __('ui.audit.title'),
+            'icon' => 'clock',
+            'url' => route('panel.audit'),
+            'active' => request()->routeIs('panel.audit'),
+        ];
+    }
+
+    if ($canGenerate) {
+        $systemLinks[] = [
+            'title' => __('ui.sidebar.crud_generator'),
+            'icon' => 'sparkles',
+            'url' => route('panel.generator'),
+            'active' => request()->routeIs('panel.generator'),
+        ];
+    }
+
+    $renderedUrls = [];
+
+    foreach ($sections as $items) {
+        foreach ($items as $item) {
+            $renderedUrls[$item['url']] = true;
+        }
+    }
+
+    $systemLinks = array_values(array_filter(
+        $systemLinks,
+        fn (array $link): bool => ! isset($renderedUrls[$link['url']]),
+    ));
+
+    if ($systemLinks !== []) {
+        $systemLabel = __('ui.sidebar.system');
+        $sections[$systemLabel] = array_merge($sections[$systemLabel] ?? [], $systemLinks);
     }
 
     $linkBase = 'group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors';
@@ -95,46 +157,6 @@
                 @endforeach
             </div>
         @endforeach
-
-        @if ($canGenerate || $canBuildMenu || $canReport || $canAudit)
-            <div class="space-y-1" data-menu-section="__system">
-                <p class="px-3 pb-1 text-[11px] font-semibold tracking-wider text-gray-400 uppercase dark:text-gray-500">
-                    {{ __('ui.sidebar.system') }}
-                </p>
-
-                @if ($canBuildMenu)
-                    <a href="{{ route('panel.menu-builder') }}"
-                       class="{{ $linkBase }} {{ request()->routeIs('panel.menu-builder') ? $linkActive : $linkIdle }}">
-                        <x-panel-icon name="bars-3" class="h-5 w-5" />
-                        {{ __('ui.menu_builder.title') }}
-                    </a>
-                @endif
-
-                @if ($canReport)
-                    <a href="{{ route('panel.report-builder') }}"
-                       class="{{ $linkBase }} {{ request()->routeIs('panel.report-builder') ? $linkActive : $linkIdle }}">
-                        <x-panel-icon name="chart-bar" class="h-5 w-5" />
-                        {{ __('ui.report_builder.title') }}
-                    </a>
-                @endif
-
-                @if ($canAudit)
-                    <a href="{{ route('panel.audit') }}"
-                       class="{{ $linkBase }} {{ request()->routeIs('panel.audit') ? $linkActive : $linkIdle }}">
-                        <x-panel-icon name="clock" class="h-5 w-5" />
-                        {{ __('ui.audit.title') }}
-                    </a>
-                @endif
-
-                @if ($canGenerate)
-                    <a href="{{ route('panel.generator') }}"
-                       class="{{ $linkBase }} {{ request()->routeIs('panel.generator') ? $linkActive : $linkIdle }}">
-                        <x-panel-icon name="sparkles" class="h-5 w-5" />
-                        {{ __('ui.sidebar.crud_generator') }}
-                    </a>
-                @endif
-            </div>
-        @endif
     </nav>
 
     <div class="border-t border-gray-100 p-4 dark:border-gray-800">
