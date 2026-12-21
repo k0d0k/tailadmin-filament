@@ -1,11 +1,17 @@
 @php
     use App\Support\Acl;
+    use App\Support\Panel\MenuAccess;
 
     $user = auth()->user();
-    $isSuper = $user?->hasRole(Acl::SUPER_ADMIN_ROLE) ?? false;
     $permission = $permission ?? $resource;
-    $canUpdate = $isSuper || ($user?->checkPermissionTo(Acl::name('update', $permission)) ?? false);
-    $canDelete = $isSuper || ($user?->checkPermissionTo(Acl::name('delete', $permission)) ?? false);
+    $canUpdate = $user !== null && (
+        MenuAccess::allows($user, $resource, 'update')
+        || $user->checkPermissionTo(Acl::name('update', $permission))
+    );
+    $canDelete = $user !== null && (
+        MenuAccess::allows($user, $resource, 'delete')
+        || $user->checkPermissionTo(Acl::name('delete', $permission))
+    );
 @endphp
 
 <div class="flex items-center justify-end gap-1.5">
