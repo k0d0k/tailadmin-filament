@@ -96,15 +96,16 @@
                         {{ __('ui.login.submit') }}
                     </button>
                 </form>
-            </div>
-
-            @if ($footer)
+                 @if ($footer)
                 <p class="mt-6 text-center text-xs text-gray-400">{{ $footer }}</p>
             @else
                 <p class="mt-6 text-center text-xs text-gray-400">
                     Demo: <span class="font-medium text-gray-500 dark:text-gray-400">admin@example.com</span> / <span class="font-medium text-gray-500 dark:text-gray-400">password</span>
                 </p>
             @endif
+            </div>
+
+           
         </div>
     </div>
 </body>
