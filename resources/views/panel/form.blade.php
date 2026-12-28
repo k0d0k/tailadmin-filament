@@ -6,7 +6,7 @@
 @section('content')
     <form method="POST"
           action="{{ $record ? route('panel.update', [$resourceKey, $record->slug]) : route('panel.store', $resourceKey) }}"
-          class="mx-auto max-w-4xl space-y-6">
+          class="w-full  space-y-6">
         @csrf
         @if ($record)
             @method('PUT')

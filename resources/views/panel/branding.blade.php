@@ -4,7 +4,7 @@
 @section('subtitle', __('ui.branding.subtitle'))
 
 @section('content')
-    <div class="mx-auto max-w-2xl">
+    <div class="w-full">
         @if (session('status'))
             <div class="mb-5 rounded-xl border border-success-500/20 bg-success-50 px-4 py-3 text-sm text-success-600 dark:border-success-500/30 dark:bg-success-500/10 dark:text-success-500">
                 {{ session('status') }}
