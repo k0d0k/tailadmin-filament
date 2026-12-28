@@ -144,9 +144,7 @@ class TenantDatabase
      */
     public function fallbackToCentral(): void
     {
-        $connection = (string) config('tenancy.template_connection', 'central');
-
-        Config::set('database.connections.'.self::CONNECTION, (array) config("database.connections.{$connection}", []));
+        Config::set('database.connections.'.self::CONNECTION, (array) config('database.connections.central', []));
 
         DB::purge(self::CONNECTION);
     }

@@ -19,7 +19,7 @@ return [
 
     'driver' => env('TENANCY_DRIVER'),
 
-    'connection' => env('TENANT_DB_DRIVER', env('CENTRAL_DB_DRIVER', env('DB_CONNECTION', 'sqlite'))),
+    'connection' => env('TENANT_DB_CONNECTION', env('TENANT_DB_DRIVER', env('CENTRAL_DB_CONNECTION', env('DB_CONNECTION', 'sqlite')))),
 
     /*
     |--------------------------------------------------------------------------
@@ -30,8 +30,8 @@ return [
     // Directory holding the per-tenant SQLite files.
     'path' => env('TENANCY_PATH', database_path('tenants')),
 
-    // Prefix prepended to the tenant database name (e.g. lbacloud_mitra_<id>).
-    'tenant_db_prefix' => env('TENANT_DB_PREFIX', 'lbacloud_mitra_'),
+    // Prefix prepended to the tenant database name (e.g. tailadmin_tenant_<id>).
+    'tenant_db_prefix' => env('TENANCY_DB_PREFIX', env('TENANT_DB_PREFIX', 'tailadmin_tenant_')),
 
     // Migrations that build the tenant schema (relative to the base path).
     'migrations' => 'database/migrations/tenant',

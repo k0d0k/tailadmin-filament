@@ -45,6 +45,22 @@ class TenantProvisioner
     }
 
     /**
+     * Ensure the tenant database exists and run its migrations. Used by the
+     * `tenant:migrate` command to (re)build a tenant schema without touching
+     * the administrator account.
+     */
+    public function migrateTenant(Tenant $tenant): void
+    {
+        try {
+            $this->database->create($tenant);
+            $this->database->configure($tenant);
+            $this->migrate();
+        } finally {
+            $this->database->forget();
+        }
+    }
+
+    /**
      * Run the tenant schema migrations on the tenant connection. Includes the
      * core tenant migrations plus every `Modules/<Model>/Database/Migrations/Tenant`
      * directory so generated tenant modules are provisioned too.

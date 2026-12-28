@@ -33,7 +33,7 @@ return [
     'connections' => [
 
         'central' => [
-            'driver' => env('CENTRAL_DB_DRIVER', 'sqlite'),
+            'driver' => env('CENTRAL_DB_CONNECTION', env('CENTRAL_DB_DRIVER', 'sqlite')),
             'url' => env('CENTRAL_DB_URL'),
             'host' => env('CENTRAL_DB_HOST', env('DB_HOST', '127.0.0.1')),
             'port' => env('CENTRAL_DB_PORT', env('DB_PORT', '3306')),
@@ -59,7 +59,7 @@ return [
 
         'tenant' => [
             // Repointed at the active tenant database at runtime (App\Support\Tenancy\TenantDatabase).
-            'driver' => env('TENANT_DB_DRIVER', env('CENTRAL_DB_DRIVER', 'sqlite')),
+            'driver' => env('TENANT_DB_CONNECTION', env('TENANT_DB_DRIVER', env('CENTRAL_DB_CONNECTION', env('CENTRAL_DB_DRIVER', 'sqlite')))),
             'url' => env('TENANT_DB_URL'),
             'host' => env('TENANT_DB_HOST', env('CENTRAL_DB_HOST', env('DB_HOST', '127.0.0.1'))),
             'port' => env('TENANT_DB_PORT', env('CENTRAL_DB_PORT', env('DB_PORT', '3306'))),
