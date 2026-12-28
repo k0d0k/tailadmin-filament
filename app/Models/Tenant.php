@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
-use App\Jobs\ProvisionTenant;
 use App\Models\Concerns\Auditable;
 use App\Models\Concerns\HasSlug;
+use App\Support\Tenancy\TenantProvisioner;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -44,7 +44,7 @@ class Tenant extends Model
     {
         static::created(function (self $tenant): void {
             if (config('tenancy.provision_on_create')) {
-                ProvisionTenant::dispatch($tenant);
+                app(TenantProvisioner::class)->provision($tenant);
             }
         });
     }

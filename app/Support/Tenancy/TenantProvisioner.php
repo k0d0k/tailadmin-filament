@@ -61,19 +61,11 @@ class TenantProvisioner
     }
 
     /**
-     * Run the tenant schema migrations on the tenant connection. Includes the
-     * core tenant migrations plus every `Modules/<Model>/Database/Migrations/Tenant`
-     * directory so generated tenant modules are provisioned too.
+     * Run the tenant schema migrations on the tenant connection.
      */
     protected function migrate(): void
     {
-        $paths = array_filter([(string) config('tenancy.migrations')]);
-
-        $root = (string) config('modules.path', base_path('Modules'));
-
-        foreach (File::glob("{$root}/*/Database/Migrations/Tenant") ?: [] as $directory) {
-            $paths[] = str_replace(base_path().'/', '', $directory);
-        }
+        $paths = $this->migrationPaths();
 
         if ($paths === []) {
             throw new RuntimeException('Path migrasi tenant belum dikonfigurasi.');
@@ -81,9 +73,38 @@ class TenantProvisioner
 
         Artisan::call('migrate', [
             '--database' => TenantDatabase::CONNECTION,
-            '--path' => array_values($paths),
+            '--path' => $paths,
+            '--realpath' => true,
             '--force' => true,
         ]);
+    }
+
+    /**
+     * Absolute migration paths for the tenant schema: the core tenant
+     * migrations plus every `Modules/<Model>/Database/Migrations/Tenant`
+     * directory so generated tenant modules (e.g. Kelas, Rombel) are migrated
+     * too. Absolute paths are passed with `--realpath` so they resolve
+     * correctly on both Unix and Windows.
+     *
+     * @return list<string>
+     */
+    protected function migrationPaths(): array
+    {
+        $paths = [];
+
+        $core = (string) config('tenancy.migrations');
+
+        if ($core !== '') {
+            $paths[] = base_path($core);
+        }
+
+        $root = (string) config('modules.path', base_path('Modules'));
+
+        foreach (File::glob("{$root}/*/Database/Migrations/Tenant") ?: [] as $directory) {
+            $paths[] = $directory;
+        }
+
+        return array_values(array_filter($paths, static fn (string $path): bool => is_dir($path)));
     }
 
     /**
