@@ -1,59 +1,31 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# LBA Linear Hybrid Foundation (overlay)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+This is an additive foundation package for the existing `k0d0k/tailadmin-filament` repository. It is not a standalone Laravel installation and does not include vendor dependencies or a generated Composer lockfile.
 
-## About Laravel
+## Apply
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+1. Back up the working tree and create a feature branch.
+2. Copy the files in this archive into the matching paths in your Laravel project.
+3. Replace `app/Providers/ModuleServiceProvider.php`. It preserves legacy `Modules/` discovery and adds `app/Modules/` discovery.
+4. In `resources/css/app.css`, add `@import './lba-linear.css';` immediately after `@import 'tailwindcss';`. Change the `--font-sans` value in the existing `@theme` block from `Inter` to `Instrument Sans`.
+5. In `resources/views/layouts/tailadmin.blade.php`, change the Google Fonts URL to load Instrument Sans and Noto Sans Arabic, and change the fallback product label from `TailAdmin` to `LBA Admin`. Keep the existing theme bootstrap script and `@vite` calls.
+6. Replace `resources/css/filament/admin/theme.css` and `app/Providers/Filament/AdminPanelProvider.php` with the versions in this archive.
+7. Review the included `app/Models/User.php` before replacing the current model. Its Filament access rule is stricter: a user needs at least one explicit Spatie permission or the `super_admin` role to enter `/admin`.
+8. `App\Providers\ModuleServiceProvider::class` is already registered in `bootstrap/providers.php` in the inspected repository. Do not register it a second time.
+9. Build and test:
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+   ```bash
+   composer dump-autoload
+   php artisan optimize:clear
+   npm run build
+   php artisan route:list
+   php artisan test
+   ```
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Example module
 
-## Learning Laravel
+The sample module is available at `/panel/examples` for an authenticated user with the existing `view_any_user` permission and a valid tenant context. The permission is used only to demonstrate server-side route authorization.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Important
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-## Laravel Sponsors
-
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
-
-### Premium Partners
-
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+The inspected repository currently uses Laravel 12, Filament 4, and Spatie Permission 6 in its committed `composer.json`. This overlay intentionally does not change dependency constraints or claim a Laravel 13 / Filament 5 upgrade. Perform that major-version upgrade separately, regenerate `composer.lock` with Composer, and run the full test suite before deploying.

@@ -6,12 +6,10 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\ServiceProvider;
 
 /**
- * Discovers every generated module under `Modules/<Name>` and wires it into the
- * application: its service provider is registered, its route file loaded and
- * its migrations published to the migrator.
+ * Discovers legacy modules in /Modules and first-party modules in app/Modules.
  *
- * This mirrors the modular monolith layout used by the reference application so
- * that CRUD generated modules are self contained and portable.
+ * Legacy modules keep the Modules\\ namespace. New modules use App\\Modules\\,
+ * which is already covered by Laravel's default App\\ => app/ PSR-4 mapping.
  */
 class ModuleServiceProvider extends ServiceProvider
 {
@@ -24,85 +22,87 @@ class ModuleServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        foreach ($this->basePaths() as $path) {
-            // Modules that ship their own ServiceProvider are self contained:
-            // the provider loads its routes and migrations, so we must not
-            // load them twice here.
-            if (! $this->hasProvider($path)) {
-                $routes = "{$path}/Routes/web.php";
-
+        foreach ($this->basePaths() as $module) {
+            // Modules with a provider own their route, migration and view loading.
+            if (! $this->hasProvider($module['path'])) {
+                $routes = $module['path'].'/Routes/web.php';
                 if (File::exists($routes)) {
                     $this->loadRoutesFrom($routes);
                 }
 
-                $migrations = "{$path}/Database/Migrations";
-
+                $migrations = $module['path'].'/Database/Migrations';
                 if (File::isDirectory($migrations)) {
                     $this->loadMigrationsFrom($migrations);
                 }
             }
 
-            $views = "{$path}/Resources/views";
-
+            $views = $module['path'].'/Resources/views';
             if (File::isDirectory($views)) {
-                $this->loadViewsFrom($views, 'module-'.strtolower(basename($path)));
+                $this->loadViewsFrom($views, 'module-'.strtolower(basename($module['path'])));
             }
         }
     }
 
-    /**
-     * Whether the module ships its own service provider.
-     */
-    protected function hasProvider(string $path): bool
+    /** @return array<int, array{path:string, namespace:string}> */
+    protected function moduleRoots(): array
     {
-        return (bool) (File::glob("{$path}/Providers/*ServiceProvider.php") ?: []);
+        return [
+            [
+                'path' => (string) config('modules.path', base_path('Modules')),
+                'namespace' => 'Modules\\',
+            ],
+            [
+                'path' => app_path('Modules'),
+                'namespace' => 'App\\Modules\\',
+            ],
+        ];
     }
 
-    /**
-     * Absolute paths of every module directory.
-     *
-     * @return array<int, string>
-     */
+    /** @return array<int, array{path:string, namespace:string}> */
     protected function basePaths(): array
     {
-        $root = (string) config('modules.path', base_path('Modules'));
+        $modules = [];
 
-        if (! File::isDirectory($root)) {
-            return [];
-        }
+        foreach ($this->moduleRoots() as $root) {
+            if (! File::isDirectory($root['path'])) {
+                continue;
+            }
 
-        return collect(File::directories($root))
-            ->filter(fn (string $directory): bool => File::isDirectory("{$directory}/Providers")
-                || File::isDirectory("{$directory}/Routes"))
-            ->sort()
-            ->values()
-            ->all();
-    }
-
-    /**
-     * Fully qualified service provider classes found inside the modules.
-     *
-     * @return array<int, class-string>
-     */
-    protected function providers(): array
-    {
-        $root = (string) config('modules.path', base_path('Modules'));
-
-        if (! File::isDirectory($root)) {
-            return [];
-        }
-
-        $providers = [];
-
-        foreach (File::glob("{$root}/*/Providers/*ServiceProvider.php") ?: [] as $file) {
-            $relative = str_replace([$root.'/', '.php'], '', $file);
-            $class = 'Modules\\'.str_replace('/', '\\', $relative);
-
-            if (class_exists($class)) {
-                $providers[] = $class;
+            foreach (File::directories($root['path']) as $path) {
+                if (File::isDirectory($path.'/Providers') || File::isDirectory($path.'/Routes')) {
+                    $modules[] = ['path' => $path, 'namespace' => $root['namespace']];
+                }
             }
         }
 
-        return $providers;
+        return $modules;
+    }
+
+    /** @return array<int, class-string> */
+    protected function providers(): array
+    {
+        $providers = [];
+
+        foreach ($this->moduleRoots() as $root) {
+            if (! File::isDirectory($root['path'])) {
+                continue;
+            }
+
+            foreach (File::glob($root['path'].'/*/Providers/*ServiceProvider.php') ?: [] as $file) {
+                $relative = str_replace([$root['path'].'/', '.php'], '', $file);
+                $class = $root['namespace'].str_replace('/', '\\', $relative);
+
+                if (class_exists($class)) {
+                    $providers[] = $class;
+                }
+            }
+        }
+
+        return array_values(array_unique($providers));
+    }
+
+    protected function hasProvider(string $path): bool
+    {
+        return (bool) (File::glob($path.'/Providers/*ServiceProvider.php') ?: []);
     }
 }

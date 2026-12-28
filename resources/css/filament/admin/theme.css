@@ -1,33 +1,37 @@
 @import '../../../../vendor/filament/filament/resources/css/theme.css';
+@import '../../lba-linear.css';
 
 @source '../../../../app/Filament/**/*';
+@source '../../../../app/Modules/**/*';
 @source '../../../../resources/views/filament/**/*';
 
-/*
- |--------------------------------------------------------------------------
- | TailAdmin flavoured refinements
- |--------------------------------------------------------------------------
- | Filament already exposes the brand color (see AdminPanelProvider). These
- | rules only nudge the sidebar active state towards the TailAdmin look:
- | a solid rounded "pill" with white label instead of the default gray.
- */
+/* Linear-inspired Filament refinements. Keep Filament's component behavior. */
+.fi-body {
+    font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+.fi-sidebar {
+    border-inline-end: 1px solid var(--lba-border);
+}
 
 .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
-    @apply bg-primary-600 shadow-sm dark:bg-primary-600;
+    border-radius: 8px;
 }
 
-.fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon,
-.fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label {
-    @apply text-white dark:text-white;
+.fi-section,
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat {
+    border-radius: 12px;
+    border-color: var(--lba-border);
+    box-shadow: var(--lba-shadow-xs);
 }
 
-.fi-sidebar-item.fi-active
-    > .fi-sidebar-item-btn
-    > .fi-sidebar-item-grouped-border
-    > .fi-sidebar-item-grouped-border-part {
-    @apply bg-white dark:bg-white;
+.fi-btn {
+    border-radius: 8px;
 }
 
-.fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:hover {
-    @apply bg-gray-100 dark:bg-white/5;
+.fi-input-wrp,
+.fi-select-input,
+.fi-fo-textarea {
+    border-radius: 8px;
 }
