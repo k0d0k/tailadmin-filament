@@ -107,26 +107,7 @@
             </div>
 
             {{-- Skin --}}
-            <div class="relative">
-                <button type="button" data-dropdown-toggle="skin-menu" class="ta-icon-btn" aria-label="{{ __('ui.topbar.skin') }}">
-                    <x-panel-icon name="paint-brush" class="h-5 w-5" />
-                </button>
-
-                <div id="skin-menu" data-dropdown-menu class="{{ $menuPanel }} right-0 w-60">
-                    <p class="border-b border-gray-100 px-3 py-2 text-[11px] font-semibold tracking-wider text-gray-400 uppercase dark:border-gray-700">
-                        {{ __('ui.topbar.skin') }}
-                    </p>
-                    <div class="grid grid-cols-3 gap-2 p-3">
-                        @foreach ($skins as $key => $skin)
-                            <button type="button" data-set-skin="{{ $key }}" title="{{ $skin['label'] }}"
-                                    class="flex flex-col items-center gap-1.5 rounded-lg p-2 text-center transition hover:bg-gray-50 data-[active=true]:bg-brand-50 data-[active=true]:ring-1 data-[active=true]:ring-brand-500/40 dark:hover:bg-white/5 dark:data-[active=true]:bg-brand-500/15">
-                                <span class="h-6 w-6 rounded-full ring-2 ring-white dark:ring-gray-800" style="background-color: {{ $skin['color'] }}"></span>
-                                <span class="text-[10px] font-medium text-gray-500 dark:text-gray-400">{{ $skin['label'] }}</span>
-                            </button>
-                        @endforeach
-                    </div>
-                </div>
-            </div>
+            
 
             {{-- Appearance settings --}}
             <a href="{{ route('panel.settings.layout') }}" class="ta-icon-btn"

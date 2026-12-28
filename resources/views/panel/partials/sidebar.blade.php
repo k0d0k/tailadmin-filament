@@ -131,7 +131,7 @@
         <div class="leading-tight">
             <div class="text-base font-semibold text-gray-800 dark:text-gray-100">{{ __('ui.app.name') }}</div>
             <div class="text-[11px] font-medium tracking-wide text-gray-400 uppercase">{{ __('ui.app.tagline') }}</div>
-        </div>
+        </div>  
     </div>
 
     <div class="shrink-0 px-4 pt-5">
