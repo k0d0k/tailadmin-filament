@@ -4,7 +4,7 @@
 @section('subtitle', __('ui.roles.subtitle'))
 
 @section('content')
-    <form method="POST" action="{{ route('panel.roles.update', $role) }}" class="mx-auto max-w-2xl space-y-6">
+    <form method="POST" action="{{ route('panel.roles.update', $role) }}" class="w-full space-y-6">
         @csrf
         @method('PUT')
 
