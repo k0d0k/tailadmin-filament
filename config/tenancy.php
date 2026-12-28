@@ -31,7 +31,7 @@ return [
     'path' => env('TENANCY_PATH', database_path('tenants')),
 
     // Prefix prepended to the tenant database name.
-    'prefix' => env('TENANCY_PREFIX', 'tenant_'),
+    'prefix' => env('TENANCY_DB_PREFIX', 'tenant_'),
 
     // Migrations that build the tenant schema (relative to the base path).
     'migrations' => 'database/migrations/tenant',
