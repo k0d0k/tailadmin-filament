@@ -169,6 +169,7 @@ class ResourceRegistry
                 self::selectFilter('is_active', 'Status', ['1' => 'Aktif', '0' => 'Nonaktif']),
             ],
             'fields' => [
+                self::text('appname', 'Nama Aplikasi', ['nullable', 'string', 'max:255'], 'half', [], 'Nama aplikasi yang tampil di header sidebar. Kosongkan untuk memakai nama bawaan.'),
                 self::text('name', 'Nama', ['required', 'string', 'max:255'], 'half'),
                 self::email('email', 'Email', ['nullable', 'email', 'max:255'], 'half'),
                 self::text('phone', 'Telepon', ['nullable', 'string', 'max:50'], 'half'),

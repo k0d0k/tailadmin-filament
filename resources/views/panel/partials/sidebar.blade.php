@@ -4,8 +4,15 @@
     use App\Support\Panel\PanelMenu;
     use App\Support\Panel\ResourceRegistry;
     use Illuminate\Support\Facades\Schema;
+    use Illuminate\Support\Facades\Storage;
 
     $user = auth()->user();
+
+    // Brand shown in the sidebar header: the active principal's application
+    // name (falling back to the default) and its logo.
+    $brandPrincipal = app()->bound('active_principal') ? app('active_principal') : null;
+    $appName = $brandPrincipal?->appname ?: __('ui.app.name');
+    $appLogo = $brandPrincipal?->logo ? Storage::disk('public')->url($brandPrincipal->logo) : null;
     $canGenerate = $user?->hasRole(Acl::SUPER_ADMIN_ROLE) || ($user?->checkPermissionTo('generate_crud') ?? false);
     $canBuildMenu = $user?->hasRole(Acl::SUPER_ADMIN_ROLE) || ($user?->checkPermissionTo('manage_menu') ?? false);
     $canReport = $user?->hasRole(Acl::SUPER_ADMIN_ROLE) || ($user?->checkPermissionTo('manage_report') ?? false);
@@ -125,13 +132,16 @@
     class="fixed inset-y-0 left-0 z-40 flex w-[290px] flex-col border-r border-gray-200 bg-white transition-transform duration-300 dark:border-gray-800 dark:bg-gray-900"
 >
     <div class="flex h-16 shrink-0 items-center gap-2.5 border-b border-gray-100 px-6 dark:border-gray-800">
-        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-500 text-white shadow-sm">
-            <x-panel-icon name="sparkles" class="h-5 w-5" />
-        </span>
-        <div class="leading-tight">
-            <div class="text-base font-semibold text-gray-800 dark:text-gray-100">{{ __('ui.app.name') }}</div>
-            <div class="text-[11px] font-medium tracking-wide text-gray-400 uppercase">{{ __('ui.app.tagline') }}</div>
-        </div>  
+        @if ($appLogo)
+            <img src="{{ $appLogo }}" alt="{{ $appName }}" class="h-9 w-auto max-w-[160px] shrink-0 object-contain">
+        @else
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-white shadow-sm">
+                <x-panel-icon name="sparkles" class="h-5 w-5" />
+            </span>
+        @endif
+        <div class="min-w-0 leading-tight">
+            <div class="truncate text-base font-semibold text-gray-800 dark:text-gray-100">{{ $appName }}</div>
+        </div>
     </div>
 
     <div class="shrink-0 px-4 pt-5">

@@ -22,6 +22,7 @@ class Principal extends Model
     protected $fillable = [
         'slug',
         'name',
+        'appname',
         'code',
         'email',
         'logo',
