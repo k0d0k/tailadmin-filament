@@ -5,6 +5,7 @@ use App\Http\Controllers\Panel\AuditController;
 use App\Http\Controllers\Panel\BrandingController;
 use App\Http\Controllers\Panel\DashboardController;
 use App\Http\Controllers\Panel\GeneratorController;
+use App\Http\Controllers\Panel\LayoutSettingController;
 use App\Http\Controllers\Panel\LocaleController;
 use App\Http\Controllers\Panel\MenuBuilderController;
 use App\Http\Controllers\Panel\PasswordController;
@@ -43,6 +44,9 @@ Route::middleware(['auth', 'tenant'])->group(function () {
 
     Route::get('panel/branding', [BrandingController::class, 'edit'])->name('panel.branding');
     Route::put('panel/branding', [BrandingController::class, 'update'])->name('panel.branding.update');
+
+    Route::get('panel/settings/layout', [LayoutSettingController::class, 'edit'])->name('panel.settings.layout');
+    Route::put('panel/settings/layout', [LayoutSettingController::class, 'update'])->name('panel.settings.layout.update');
 
     Route::get('panel/menu-builder', [MenuBuilderController::class, 'index'])->name('panel.menu-builder');
     Route::post('panel/menu-builder', [MenuBuilderController::class, 'sync'])->name('panel.menu-builder.sync');

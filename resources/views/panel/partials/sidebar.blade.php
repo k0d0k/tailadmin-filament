@@ -45,6 +45,13 @@
     // dropped, so the sidebar never shows the same menu (or its group) twice.
     $systemLinks = [];
 
+    $systemLinks[] = [
+        'title' => __('ui.settings.title'),
+        'icon' => 'cog-6-tooth',
+        'url' => route('panel.settings.layout'),
+        'active' => request()->routeIs('panel.settings.layout'),
+    ];
+
     if ($canBuildMenu) {
         $systemLinks[] = [
             'title' => __('ui.menu_builder.title'),

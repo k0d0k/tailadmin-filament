@@ -10,6 +10,9 @@ const STORAGE = {
     mode: 'tailadmin-mode',
     skin: 'tailadmin-skin',
     sidebar: 'tailadmin-sidebar',
+    font: 'tailadmin-font',
+    fontSize: 'tailadmin-font-size',
+    contentWidth: 'tailadmin-content-width',
 };
 
 const store = {
@@ -103,6 +106,100 @@ function initSkin() {
             applySkin(button.dataset.setSkin);
             closeDropdowns();
         });
+    });
+}
+
+/* --------------------------------------------------------------------------
+ * Font family, base font size and content width
+ * ------------------------------------------------------------------------ */
+function ensureFontLoaded(key) {
+    const font = CONFIG.fonts?.[key];
+
+    if (!font?.google) {
+        return;
+    }
+
+    const id = `ta-font-${key}`;
+    if (document.getElementById(id)) {
+        return;
+    }
+
+    const link = document.createElement('link');
+    link.id = id;
+    link.rel = 'stylesheet';
+    link.href = `https://fonts.googleapis.com/css2?family=${font.google}&display=swap`;
+    document.head.appendChild(link);
+}
+
+function applyFont(key) {
+    const font = CONFIG.fonts?.[key] ?? CONFIG.fonts?.[CONFIG.defaultFont];
+
+    if (!font) {
+        return;
+    }
+
+    document.documentElement.dataset.font = key;
+    document.documentElement.style.setProperty('--app-font-sans', font.stack);
+    store.set(STORAGE.font, key);
+    ensureFontLoaded(key);
+
+    document.querySelectorAll('[data-set-font]').forEach((button) => {
+        const active = button.dataset.setFont === key;
+        button.dataset.active = active ? 'true' : 'false';
+        button.setAttribute('aria-checked', active ? 'true' : 'false');
+    });
+}
+
+function initFont() {
+    applyFont(store.get(STORAGE.font) || CONFIG.defaultFont || 'inter');
+
+    document.querySelectorAll('[data-set-font]').forEach((button) => {
+        button.addEventListener('click', () => applyFont(button.dataset.setFont));
+    });
+}
+
+function applyFontSize(key) {
+    const value = CONFIG.fontSizes?.[key] ?? CONFIG.fontSizes?.[CONFIG.defaultFontSize];
+
+    if (!value) {
+        return;
+    }
+
+    document.documentElement.dataset.fontSize = key;
+    document.documentElement.style.setProperty('--app-font-size', value);
+    store.set(STORAGE.fontSize, key);
+
+    document.querySelectorAll('[data-set-font-size]').forEach((button) => {
+        const active = button.dataset.setFontSize === key;
+        button.dataset.active = active ? 'true' : 'false';
+        button.setAttribute('aria-checked', active ? 'true' : 'false');
+    });
+}
+
+function initFontSize() {
+    applyFontSize(store.get(STORAGE.fontSize) || CONFIG.defaultFontSize || 'lg');
+
+    document.querySelectorAll('[data-set-font-size]').forEach((button) => {
+        button.addEventListener('click', () => applyFontSize(button.dataset.setFontSize));
+    });
+}
+
+function applyContentWidth(key) {
+    document.documentElement.dataset.contentWidth = key;
+    store.set(STORAGE.contentWidth, key);
+
+    document.querySelectorAll('[data-set-content-width]').forEach((button) => {
+        const active = button.dataset.setContentWidth === key;
+        button.dataset.active = active ? 'true' : 'false';
+        button.setAttribute('aria-checked', active ? 'true' : 'false');
+    });
+}
+
+function initContentWidth() {
+    applyContentWidth(store.get(STORAGE.contentWidth) || CONFIG.defaultContentWidth || 'fluid');
+
+    document.querySelectorAll('[data-set-content-width]').forEach((button) => {
+        button.addEventListener('click', () => applyContentWidth(button.dataset.setContentWidth));
     });
 }
 
@@ -1080,6 +1177,9 @@ function initReportBuilder() {
 document.addEventListener('DOMContentLoaded', () => {
     initMode();
     initSkin();
+    initFont();
+    initFontSize();
+    initContentWidth();
     initShell();
     initMenuGroups();
     initSidebarCollapse();
@@ -1094,3 +1194,13 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 window.tailadminToast = toast;
+
+/* Exposed so the appearance settings page can apply its live preview. */
+window.__TA_apply = {
+    mode: applyMode,
+    skin: applySkin,
+    font: applyFont,
+    fontSize: applyFontSize,
+    contentWidth: applyContentWidth,
+    sidebar: applySidebarCollapsed,
+};

@@ -128,6 +128,12 @@
                 </div>
             </div>
 
+            {{-- Appearance settings --}}
+            <a href="{{ route('panel.settings.layout') }}" class="ta-icon-btn"
+               aria-label="{{ __('ui.settings.title') }}" title="{{ __('ui.settings.title') }}">
+                <x-panel-icon name="cog-6-tooth" class="h-5 w-5" />
+            </a>
+
             {{-- Language --}}
             <div class="relative">
                 <button type="button" data-dropdown-toggle="lang-menu" class="ta-icon-btn" aria-label="{{ __('ui.topbar.language') }}">

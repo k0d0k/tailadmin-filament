@@ -104,6 +104,31 @@
     --skin-brand-950: #370717;
 }
 
+/* ==========================================================================
+   Appearance — user selectable font, base font size and content width.
+   Values are applied at runtime through inline CSS variables and `data-*`
+   attributes on <html> by resources/js/app.js.
+   ========================================================================== */
+html {
+    font-size: var(--app-font-size, 16px);
+}
+
+body {
+    font-family: var(--app-font-sans, 'Inter', ui-sans-serif, system-ui, sans-serif);
+}
+
+[data-content] {
+    max-width: 1400px;
+}
+
+[data-content-width='fluid'] [data-content] {
+    max-width: none;
+}
+
+[data-content-width='boxed'] [data-content] {
+    max-width: 1180px;
+}
+
 @theme {
     --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';

@@ -22,6 +22,7 @@ class User extends Authenticatable implements FilamentUser
 
     protected $fillable = [
         'slug', 'principal_id', 'tenant_id', 'name', 'email', 'password',
+        'skin', 'mode', 'font', 'font_size', 'sidebar', 'content_width',
     ];
 
     protected $hidden = ['password', 'remember_token'];
@@ -42,6 +43,24 @@ class User extends Authenticatable implements FilamentUser
     public function tenant(): BelongsTo
     {
         return $this->belongsTo(Tenant::class);
+    }
+
+    /**
+     * Resolve the user's appearance preferences, falling back to the panel
+     * defaults for anything the user has not customised yet.
+     *
+     * @return array<string, string>
+     */
+    public function appearance(): array
+    {
+        return [
+            'skin' => $this->getAttribute('skin') ?: config('panel.default_skin', 'indigo'),
+            'mode' => $this->getAttribute('mode') ?: config('panel.default_mode', 'system'),
+            'font' => $this->getAttribute('font') ?: config('panel.default_font', 'inter'),
+            'font_size' => $this->getAttribute('font_size') ?: config('panel.default_font_size', 'lg'),
+            'sidebar' => $this->getAttribute('sidebar') ?: config('panel.default_sidebar', 'expanded'),
+            'content_width' => $this->getAttribute('content_width') ?: config('panel.default_content_width', 'fluid'),
+        ];
     }
 
     /**
