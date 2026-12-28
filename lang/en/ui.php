@@ -33,6 +33,23 @@ return [
         'all_tenants' => 'All Tenants',
     ],
 
+    'branding' => [
+        'title' => 'Login Settings',
+        'subtitle' => 'Configure the logo, favicon, greeting and footer of the login page',
+        'heading' => 'Login Page Branding',
+        'domain' => 'Domain',
+        'domain_hint' => 'Host that uses this branding, e.g. sekolah-a.app.test. Leave empty to use the default.',
+        'logo' => 'Logo',
+        'favicon' => 'Favicon',
+        'greeting' => 'Greeting',
+        'greeting_hint' => 'Heading shown on the login card. Leave empty to use the default text.',
+        'footer' => 'Footer',
+        'footer_hint' => 'Small text below the login card.',
+        'submit' => 'Save',
+        'updated' => 'Login page branding updated successfully.',
+        'no_principal' => 'No active principal to configure.',
+    ],
+
     'actions' => [
         'add' => 'Add',
         'edit' => 'Edit',

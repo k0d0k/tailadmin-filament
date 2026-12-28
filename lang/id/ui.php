@@ -33,6 +33,23 @@ return [
         'all_tenants' => 'Semua Tenant',
     ],
 
+    'branding' => [
+        'title' => 'Pengaturan Login',
+        'subtitle' => 'Atur logo, favicon, greeting, dan footer halaman login',
+        'heading' => 'Branding Halaman Login',
+        'domain' => 'Domain',
+        'domain_hint' => 'Host yang memakai branding ini, mis. sekolah-a.app.test. Kosongkan untuk memakai tampilan bawaan.',
+        'logo' => 'Logo',
+        'favicon' => 'Favicon',
+        'greeting' => 'Greeting',
+        'greeting_hint' => 'Judul yang tampil di kartu login. Kosongkan untuk memakai teks bawaan.',
+        'footer' => 'Footer',
+        'footer_hint' => 'Teks kecil di bawah kartu login.',
+        'submit' => 'Simpan',
+        'updated' => 'Branding halaman login berhasil diperbarui.',
+        'no_principal' => 'Tidak ada principal aktif untuk diatur.',
+    ],
+
     'actions' => [
         'add' => 'Tambah',
         'edit' => 'Ubah',

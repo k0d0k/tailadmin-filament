@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Panel\Auth\LoginController;
 use App\Http\Controllers\Panel\AuditController;
+use App\Http\Controllers\Panel\BrandingController;
 use App\Http\Controllers\Panel\DashboardController;
 use App\Http\Controllers\Panel\GeneratorController;
 use App\Http\Controllers\Panel\LocaleController;
@@ -39,6 +40,9 @@ Route::middleware(['auth', 'tenant'])->group(function () {
 
     Route::get('panel/password', [PasswordController::class, 'edit'])->name('panel.password.edit');
     Route::put('panel/password', [PasswordController::class, 'update'])->name('panel.password.update');
+
+    Route::get('panel/branding', [BrandingController::class, 'edit'])->name('panel.branding');
+    Route::put('panel/branding', [BrandingController::class, 'update'])->name('panel.branding.update');
 
     Route::get('panel/menu-builder', [MenuBuilderController::class, 'index'])->name('panel.menu-builder');
     Route::post('panel/menu-builder', [MenuBuilderController::class, 'sync'])->name('panel.menu-builder.sync');

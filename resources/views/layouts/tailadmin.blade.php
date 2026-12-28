@@ -1,4 +1,6 @@
 @php
+    use Illuminate\Support\Facades\Storage;
+
     $locale = app()->getLocale();
     $dir = config("panel.locales.{$locale}.dir", 'ltr');
     $skins = config('panel.skins', []);
@@ -6,6 +8,10 @@
     $defaultSkin = config('panel.default_skin', 'indigo');
     $defaultMode = config('panel.default_mode', 'system');
     $modes = config('panel.modes', ['light', 'dark', 'system']);
+
+    $brandPrincipal = app()->bound('active_principal') ? app('active_principal') : null;
+    $brandName = $brandPrincipal?->name ?: config('app.name', 'TailAdmin');
+    $favicon = $brandPrincipal?->login_favicon ? Storage::disk('public')->url($brandPrincipal->login_favicon) : null;
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', $locale) }}" dir="{{ $dir }}"
@@ -15,7 +21,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', __('ui.dashboard.title')) &middot; {{ config('app.name', 'TailAdmin') }}</title>
+    <title>@yield('title', __('ui.dashboard.title')) &middot; {{ $brandName }}</title>
+
+    @if ($favicon)
+        <link rel="icon" href="{{ $favicon }}">
+    @endif
 
     <script>
         (function () {

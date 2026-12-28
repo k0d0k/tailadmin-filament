@@ -10,6 +10,7 @@
     $canBuildMenu = $user?->hasRole(Acl::SUPER_ADMIN_ROLE) || ($user?->checkPermissionTo('manage_menu') ?? false);
     $canReport = $user?->hasRole(Acl::SUPER_ADMIN_ROLE) || ($user?->checkPermissionTo('manage_report') ?? false);
     $canAudit = $user?->can('viewAny', App\Models\Audit::class) ?? false;
+    $canBranding = $user?->isPrincipal() ?? false;
 
     // Prefer the DB driven menu. The resource registry is only a fallback for
     // setups where the `menus` table has not been seeded yet: an empty result
@@ -77,6 +78,15 @@
             'icon' => 'sparkles',
             'url' => route('panel.generator'),
             'active' => request()->routeIs('panel.generator'),
+        ];
+    }
+
+    if ($canBranding) {
+        $systemLinks[] = [
+            'title' => __('ui.branding.title'),
+            'icon' => 'paint-brush',
+            'url' => route('panel.branding'),
+            'active' => request()->routeIs('panel.branding'),
         ];
     }
 

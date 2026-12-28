@@ -24,6 +24,11 @@ class Principal extends Model
         'code',
         'email',
         'is_active',
+        'domain',
+        'login_logo',
+        'login_favicon',
+        'login_greeting',
+        'login_footer',
     ];
 
     /**
