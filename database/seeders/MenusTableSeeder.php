@@ -16,9 +16,11 @@ class MenusTableSeeder extends Seeder
     {
         
 
-        \DB::table('Menus')->delete();
-        
-        \DB::table('Menus')->insert(array (
+        \Schema::disableForeignKeyConstraints();
+
+        \DB::table('menus')->delete();
+
+        \DB::table('menus')->insert(array (
             0 => 
             array (
                 'id' => 10,
@@ -284,6 +286,8 @@ class MenusTableSeeder extends Seeder
                 'slug' => 'data-master',
             ),
         ));
+
+        \Schema::enableForeignKeyConstraints();
         
         
     }
