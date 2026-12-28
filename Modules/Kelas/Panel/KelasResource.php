@@ -29,7 +29,6 @@ class KelasResource extends PanelResource
             'database' => 'tenant',
             'query' => fn (): Builder => Kelas::query(),
             'columns' => [
-                ['data' => 'slug', 'title' => 'Slug', 'orderable' => true, 'value' => fn ($r) => '<span class="font-mono text-xs text-gray-500 dark:text-gray-400">'.e($r->slug).'</span>'],
                 ['data' => 'kelas_name', 'title' => 'Kelas', 'orderable' => true, 'value' => fn ($r) => Html::text((string) $r->kelas_name)],
             ],
             'search' => ['slug', 'kelas_name'],
@@ -37,7 +36,6 @@ class KelasResource extends PanelResource
 
             ],
             'fields' => [
-                ['name' => 'slug', 'label' => 'Slug', 'type' => 'text', 'rules' => ['nullable', 'string', 'max:255'], 'update_rules' => [], 'col' => 'half', 'help' => 'Alamat URL record. Kosongkan untuk otomatis dari nama.'],
                 ['name' => 'kelas_name', 'label' => 'Kelas', 'type' => 'text', 'rules' => ['required', 'string', 'max:255'], 'update_rules' => [], 'col' => 'half', 'help' => null],
             ],
             'default_sort' => ['kelas_name', 'asc'],

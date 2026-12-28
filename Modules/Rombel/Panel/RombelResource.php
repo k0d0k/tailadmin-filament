@@ -29,7 +29,6 @@ class RombelResource extends PanelResource
             'database' => 'tenant',
             'query' => fn (): Builder => Rombel::query(),
             'columns' => [
-                ['data' => 'slug', 'title' => 'Slug', 'orderable' => true, 'value' => fn ($r) => '<span class="font-mono text-xs text-gray-500 dark:text-gray-400">'.e($r->slug).'</span>'],
                 ['data' => 'name', 'title' => 'Rombel', 'orderable' => true, 'value' => fn ($r) => Html::text((string) $r->name)],
             ],
             'search' => ['slug', 'name'],
@@ -37,7 +36,6 @@ class RombelResource extends PanelResource
 
             ],
             'fields' => [
-                ['name' => 'slug', 'label' => 'Slug', 'type' => 'text', 'rules' => ['nullable', 'string', 'max:255'], 'update_rules' => [], 'col' => 'half', 'help' => 'Alamat URL record. Kosongkan untuk otomatis dari nama.'],
                 ['name' => 'name', 'label' => 'Rombel', 'type' => 'text', 'rules' => ['required', 'string', 'max:255'], 'update_rules' => [], 'col' => 'half', 'help' => null],
             ],
             'default_sort' => ['name', 'asc'],

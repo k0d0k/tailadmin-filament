@@ -345,9 +345,7 @@ class ModuleGenerator extends CrudGenerator
      */
     protected function panelColumns(array $fields): string
     {
-        $slug = "                ['data' => 'slug', 'title' => 'Slug', 'orderable' => true, 'value' => fn (\$r) => '<span class=\"font-mono text-xs text-gray-500 dark:text-gray-400\">'.e(\$r->slug).'</span>'],";
-
-        $columns = collect($this->tableFields($fields))
+        return collect($this->tableFields($fields))
             ->map(function (array $field): string {
                 $orderable = in_array($field['type'], ['text', 'boolean'], true) ? 'false' : 'true';
 
@@ -355,8 +353,6 @@ class ModuleGenerator extends CrudGenerator
                     .", 'orderable' => {$orderable}, 'value' => fn (\$r) => ".$this->columnValue($field).'],';
             })
             ->implode("\n");
-
-        return $slug."\n".$columns;
     }
 
     /**
@@ -419,9 +415,7 @@ class ModuleGenerator extends CrudGenerator
      */
     protected function panelFields(array $fields): string
     {
-        $slug = "                ['name' => 'slug', 'label' => 'Slug', 'type' => 'text', 'rules' => ['nullable', 'string', 'max:255'], 'update_rules' => [], 'col' => 'half', 'help' => 'Alamat URL record. Kosongkan untuk otomatis dari nama.'],";
-
-        $fieldsHtml = collect($this->formFields($fields))
+        return collect($this->formFields($fields))
             ->map(function (array $field): string {
                 $type = $this->panelFieldType($field['type']);
                 $options = $type === 'select' && $field['options'] !== []
@@ -436,8 +430,6 @@ class ModuleGenerator extends CrudGenerator
                     .($type === 'textarea' ? 'full' : 'half')."', 'help' => null],";
             })
             ->implode("\n");
-
-        return $slug."\n".$fieldsHtml;
     }
 
     /**

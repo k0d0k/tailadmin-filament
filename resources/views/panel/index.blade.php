@@ -28,21 +28,7 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                <button type="button" data-export="csv" class="ta-btn-ghost !py-2 !text-xs">
-                    <x-panel-icon name="arrow-down-tray" class="h-4 w-4" />
-                    {{ __('ui.actions.export_csv') }}
-                </button>
-                <button type="button" data-export="xlsx" class="ta-btn-ghost !py-2 !text-xs">
-                    <x-panel-icon name="arrow-down-tray" class="h-4 w-4" />
-                    {{ __('ui.actions.export_excel') }}
-                </button>
-
                 @can('create', $definition['model'])
-                    <button type="button" data-import-open class="ta-btn-ghost !py-2 !text-xs">
-                        <x-panel-icon name="arrow-down-tray" class="h-4 w-4 rotate-180" />
-                        {{ __('ui.actions.import_csv') }}
-                    </button>
-
                     <a href="{{ route('panel.create', $resourceKey) }}" class="ta-btn-primary !py-2 !text-xs">
                         <x-panel-icon name="plus" class="h-4 w-4" />
                         {{ __('ui.actions.add') }} {{ $singular }}

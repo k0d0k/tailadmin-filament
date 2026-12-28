@@ -157,7 +157,6 @@ class ResourceRegistry
             'query' => fn (): Builder => Principal::query()->withCount(['tenants', 'users']),
             'columns' => [
                 ['data' => 'name', 'title' => 'Nama', 'orderable' => true, 'value' => fn ($r) => Html::text($r->name)],
-                self::slugColumn(),
                 ['data' => 'code', 'title' => 'Kode', 'orderable' => true, 'value' => fn ($r) => '<span class="font-mono text-xs">'.Html::text($r->code).'</span>'],
                 ['data' => 'email', 'title' => 'Email', 'orderable' => true, 'value' => fn ($r) => Html::text($r->email)],
                 ['data' => 'tenants_count', 'title' => 'Tenant', 'orderable' => false, 'className' => 'text-center', 'value' => fn ($r) => Html::count($r->tenants_count)],
@@ -169,7 +168,6 @@ class ResourceRegistry
             ],
             'fields' => [
                 self::text('name', 'Nama', ['required', 'string', 'max:255'], 'half'),
-                self::slugField('principals'),
                 self::text('code', 'Kode', ['nullable', 'string', 'max:50'], 'half'),
                 self::email('email', 'Email', ['nullable', 'email', 'max:255'], 'half'),
                 self::toggle('is_active', 'Aktif', 'half'),
@@ -194,7 +192,6 @@ class ResourceRegistry
             'query' => fn (): Builder => Tenant::query()->with('principal')->withCount('users'),
             'columns' => [
                 ['data' => 'name', 'title' => 'Nama', 'orderable' => true, 'value' => fn ($r) => Html::text($r->name)],
-                self::slugColumn(),
                 ['data' => 'code', 'title' => 'Kode', 'orderable' => true, 'value' => fn ($r) => '<span class="font-mono text-xs">'.Html::text($r->code).'</span>'],
                 ['data' => 'database', 'title' => 'Database', 'orderable' => false, 'value' => fn ($r) => '<span class="font-mono text-xs text-gray-500 dark:text-gray-400">'.e($r->database ?? '—').'</span>'],
                 ['data' => 'provisioned_at', 'title' => 'Provisi', 'orderable' => false, 'value' => fn ($r) => $r->provision_error !== null
@@ -212,7 +209,6 @@ class ResourceRegistry
             'fields' => [
                 self::select('principal_id', 'Principal', fn () => Principal::query()->orderBy('name')->pluck('name', 'id')->all(), ['required', 'exists:principals,id'], 'half'),
                 self::text('name', 'Nama', ['required', 'string', 'max:255'], 'half'),
-                self::slugField('tenants'),
                 self::text('code', 'Kode', ['nullable', 'string', 'max:50'], 'half'),
                 self::toggle('is_active', 'Aktif', 'half'),
             ],
@@ -236,7 +232,6 @@ class ResourceRegistry
             'query' => fn (): Builder => User::query()->with(['roles', 'principal', 'tenant']),
             'columns' => [
                 ['data' => 'name', 'title' => 'Nama', 'orderable' => true, 'value' => fn ($r) => '<div class="font-medium text-gray-800 dark:text-gray-100">'.e($r->name).'</div>'],
-                self::slugColumn(),
                 ['data' => 'email', 'title' => 'Email', 'orderable' => true, 'value' => fn ($r) => Html::text($r->email)],
                 ['data' => 'roles', 'title' => 'Role', 'orderable' => false, 'value' => fn ($r) => Html::badges($r->roles->pluck('name'), 'brand')],
                 ['data' => 'principal.name', 'title' => 'Principal', 'orderable' => false, 'value' => fn ($r) => Html::text($r->principal?->name)],
@@ -254,7 +249,6 @@ class ResourceRegistry
             ],
             'fields' => [
                 self::text('name', 'Nama', ['required', 'string', 'max:255'], 'half'),
-                self::slugField('users'),
                 self::email('email', 'Email', ['required', 'email', 'max:255', 'unique:users,email'], 'half', ['required', 'email', 'max:255', 'unique:users,email,{id}']),
                 self::password('password', 'Password', 'full'),
                 self::select('principal_id', 'Principal', fn () => Principal::query()->orderBy('name')->pluck('name', 'id')->all(), ['nullable', 'exists:principals,id'], 'half'),
@@ -281,7 +275,6 @@ class ResourceRegistry
             'query' => fn (): Builder => Role::query()->withCount(['permissions', 'users']),
             'columns' => [
                 ['data' => 'name', 'title' => 'Nama', 'orderable' => true, 'value' => fn ($r) => '<span class="font-medium text-gray-800 dark:text-gray-100">'.e($r->name).'</span>'],
-                self::slugColumn(),
                 ['data' => 'guard_name', 'title' => 'Guard', 'orderable' => false, 'value' => fn ($r) => Html::badge($r->guard_name, 'muted')],
                 ['data' => 'permissions_count', 'title' => 'Permission', 'orderable' => false, 'className' => 'text-center', 'value' => fn ($r) => Html::count($r->permissions_count)],
                 ['data' => 'users_count', 'title' => 'User', 'orderable' => false, 'className' => 'text-center', 'value' => fn ($r) => Html::count($r->users_count)],
@@ -289,7 +282,6 @@ class ResourceRegistry
             'filters' => [],
             'fields' => [
                 self::text('name', 'Nama', ['required', 'string', 'max:255', 'unique:roles,name'], 'half', ['required', 'string', 'max:255', 'unique:roles,name,{id}']),
-                self::slugField('roles'),
                 self::text('guard_name', 'Guard', ['required', 'string', 'max:255'], 'half'),
                 self::multiselect('permissions', 'Hak Akses', fn () => self::permissionOptions(), 'full', 'permissions', 'Semua hak akses yang dimiliki role ini.'),
             ],
@@ -313,14 +305,12 @@ class ResourceRegistry
             'query' => fn (): Builder => Permission::query()->withCount(['roles']),
             'columns' => [
                 ['data' => 'name', 'title' => 'Nama', 'orderable' => true, 'value' => fn ($r) => '<span class="font-mono text-xs text-gray-700 dark:text-gray-200">'.e($r->name).'</span>'],
-                self::slugColumn(),
                 ['data' => 'guard_name', 'title' => 'Guard', 'orderable' => false, 'value' => fn ($r) => Html::badge($r->guard_name, 'muted')],
                 ['data' => 'roles_count', 'title' => 'Role', 'orderable' => false, 'className' => 'text-center', 'value' => fn ($r) => Html::count($r->roles_count)],
             ],
             'filters' => [],
             'fields' => [
                 self::text('name', 'Nama', ['required', 'string', 'max:255', 'unique:permissions,name'], 'half', ['required', 'string', 'max:255', 'unique:permissions,name,{id}']),
-                self::slugField('permissions'),
                 self::text('guard_name', 'Guard', ['required', 'string', 'max:255'], 'half'),
             ],
             'default_sort' => ['name', 'asc'],
@@ -358,7 +348,6 @@ class ResourceRegistry
             'fields' => [
                 self::text('label', 'Label', ['required', 'string', 'max:255'], 'half'),
                 self::text('key', 'Kunci', ['nullable', 'string', 'max:255'], 'half'),
-                self::slugField('menus'),
                 self::select('type', 'Tipe', fn (): array => ['group' => 'Group', 'link' => 'Link', 'header' => 'Header'], ['required', 'string'], 'half'),
                 self::select('parent_id', 'Menu Induk', fn ($resource) => self::menuParentOptions($resource), ['nullable', 'exists:menus,id'], 'half'),
                 self::icon('icon', 'Ikon', ['nullable', 'string'], 'half'),
@@ -479,40 +468,6 @@ class ResourceRegistry
     protected static function toggle(string $name, string $label, string $col = 'half', ?string $help = null): array
     {
         return compact('name', 'label', 'col', 'help') + ['type' => 'toggle', 'rules' => ['boolean']];
-    }
-
-    /**
-     * Slug column shown in the listing of every module.
-     *
-     * @return array<string, mixed>
-     */
-    protected static function slugColumn(): array
-    {
-        return [
-            'data' => 'slug',
-            'title' => 'Slug',
-            'orderable' => true,
-            'value' => fn ($r) => '<span class="font-mono text-xs text-gray-500 dark:text-gray-400">'.e($r->slug).'</span>',
-        ];
-    }
-
-    /**
-     * Slug field rendered in the form of every module. It is used as the
-     * record identifier in the panel URLs.
-     *
-     * @return array<string, mixed>
-     */
-    protected static function slugField(string $table): array
-    {
-        return [
-            'name' => 'slug',
-            'label' => 'Slug',
-            'type' => 'text',
-            'rules' => ['nullable', 'string', 'max:255', "unique:{$table},slug"],
-            'update_rules' => ['nullable', 'string', 'max:255', "unique:{$table},slug,{id}"],
-            'col' => 'half',
-            'help' => 'Alamat URL record. Kosongkan untuk otomatis dari nama.',
-        ];
     }
 
     /* ---------------------------------------------------------------------
