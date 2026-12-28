@@ -6,11 +6,12 @@
     $defaultSkin = config('panel.default_skin', 'indigo');
     $defaultMode = config('panel.default_mode', 'system');
 
-    $brandName = $principal?->name ?: __('ui.app.name');
-    $greeting = $principal?->login_greeting ?: __('ui.login.heading');
-    $footer = $principal?->login_footer;
-    $favicon = $principal?->login_favicon ? Storage::disk('public')->url($principal->login_favicon) : null;
-    $logo = $principal?->login_logo ? Storage::disk('public')->url($principal->login_logo) : null;
+    $appName = $setting->app_name ?: __('ui.app.name');
+    $greeting = $setting->greeting ?: __('ui.login.tagline');
+    $footer = $setting->footer;
+    $favicon = $setting->favicon ? Storage::disk('public')->url($setting->favicon) : null;
+    $logo = $setting->logo ? Storage::disk('public')->url($setting->logo) : null;
+    $background = $setting->background ? Storage::disk('public')->url($setting->background) : null;
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', $locale) }}" dir="{{ $dir }}"
@@ -20,7 +21,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ __('ui.login.title') }} &middot; {{ $brandName }}</title>
+    <title>{{ __('ui.login.title') }} &middot; {{ $appName }}</title>
 
     @if ($favicon)
         <link rel="icon" href="{{ $favicon }}">
@@ -46,39 +47,60 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="h-full">
-    <div class="relative flex min-h-full flex-col items-center justify-center overflow-hidden px-4 py-8 sm:px-6 sm:py-12">
-        {{-- Decorative brand glow (kept behind the content). --}}
-        <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
-            <div class="absolute -top-20 -end-16 h-72 w-72 rounded-full bg-brand-500/10 blur-3xl"></div>
-            <div class="absolute -bottom-24 -start-16 h-80 w-80 rounded-full bg-brand-500/10 blur-3xl"></div>
-        </div>
-
-        <div class="w-full max-w-md">
-            {{-- Brand, greeting and subtitle, centred above the form. --}}
-            <div class="flex flex-col items-center text-center">
-                @if ($logo)
-                    <img src="{{ $logo }}" alt="{{ $brandName }}"
-                         class="h-14 w-auto max-w-[12rem] object-contain sm:h-16">
-                @else
-                    <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-500 text-white shadow-lg shadow-brand-500/30 sm:h-16 sm:w-16">
-                        <x-panel-icon name="sparkles" class="h-7 w-7" />
-                    </span>
+<body class="h-full bg-gray-50 dark:bg-gray-950">
+    <div class="flex min-h-full items-center justify-center p-4 sm:p-6 lg:p-10">
+        <div class="grid w-full max-w-5xl overflow-hidden rounded-3xl bg-white shadow-xl shadow-gray-900/10 ring-1 ring-gray-200/70 lg:grid-cols-2 dark:bg-gray-900 dark:ring-gray-800">
+            {{-- Brand panel --}}
+            <div class="relative hidden flex-col justify-between overflow-hidden bg-gray-900 p-10 lg:flex xl:p-12">
+                @if ($background)
+                    <img src="{{ $background }}" alt="" class="absolute inset-0 h-full w-full object-cover">
                 @endif
+                <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-br from-gray-900/95 via-gray-900/75 to-brand-700/60"></div>
+                <div aria-hidden="true" class="pointer-events-none absolute inset-0">
+                    <div class="absolute -top-16 -end-10 h-64 w-64 rounded-full bg-brand-500/30 blur-3xl"></div>
+                    <div class="absolute -bottom-20 -start-10 h-72 w-72 rounded-full bg-brand-400/20 blur-3xl"></div>
+                </div>
 
-                <span class="mt-1.5 text-sm text-gray-500 dark:text-gray-400">{{ $brandName }}</span>
-                <h1 class="mt-1 text-2xl font-semibold tracking-tight text-gray-900 dark:text-white sm:text-[26px]">{{ $greeting }}</h1>
+                <div class="relative flex items-center gap-2.5">
+                    @if ($logo)
+                        <img src="{{ $logo }}" alt="{{ $appName }}" class="h-9 w-auto max-w-[160px] object-contain">
+                    @else
+                        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 text-white backdrop-blur">
+                            <x-panel-icon name="sparkles" class="h-5 w-5" />
+                        </span>
+                    @endif
+                    <span class="text-lg font-semibold text-white">{{ $appName }}</span>
+                </div>
+
+                <p class="relative max-w-sm text-2xl font-semibold leading-snug text-white sm:text-3xl">{{ $greeting }}</p>
+
+                <span aria-hidden="true" class="relative block h-px"></span>
             </div>
 
-            <div class="ta-card mt-7 p-6 shadow-lg shadow-gray-900/5 sm:p-8">
+            {{-- Form panel --}}
+            <div class="flex flex-col justify-center p-8 sm:p-12">
+                <div class="mb-8 flex items-center gap-2.5 lg:hidden">
+                    @if ($logo)
+                        <img src="{{ $logo }}" alt="{{ $appName }}" class="h-9 w-auto max-w-[160px] object-contain">
+                    @else
+                        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-500 text-white">
+                            <x-panel-icon name="sparkles" class="h-5 w-5" />
+                        </span>
+                    @endif
+                    <span class="text-lg font-semibold text-gray-800 dark:text-gray-100">{{ $appName }}</span>
+                </div>
+
+                <h1 class="text-2xl font-semibold tracking-tight text-gray-900 dark:text-white">{{ __('ui.login.heading') }}</h1>
+                <p class="mt-1.5 text-sm text-gray-500 dark:text-gray-400">{{ __('ui.login.subtitle') }}</p>
+
                 @if ($errors->any())
-                    <div class="mb-5 flex items-start gap-2.5 rounded-xl border border-error-500/20 bg-error-50 px-4 py-3 text-sm text-error-600 dark:border-error-500/30 dark:bg-error-500/10 dark:text-error-500">
+                    <div class="mt-6 flex items-start gap-2.5 rounded-xl border border-error-500/20 bg-error-50 px-4 py-3 text-sm text-error-600 dark:border-error-500/30 dark:bg-error-500/10 dark:text-error-500">
                         <x-panel-icon name="exclamation-triangle" class="mt-0.5 h-4 w-4 shrink-0" />
                         <span>{{ $errors->first() }}</span>
                     </div>
                 @endif
 
-                <form method="POST" action="{{ route('login') }}" class="space-y-5">
+                <form method="POST" action="{{ route('login') }}" class="mt-8 space-y-5">
                     @csrf
 
                     <div>
@@ -127,15 +149,15 @@
                         {{ __('ui.login.submit') }}
                     </button>
                 </form>
-            </div>
 
-            @if ($footer)
-                <p class="mt-6 text-center text-xs text-gray-400">{{ $footer }}</p>
-            @else
-                <p class="mt-6 text-center text-xs text-gray-400">
-                    Demo: <span class="font-medium text-gray-500 dark:text-gray-400">admin@example.com</span> / <span class="font-medium text-gray-500 dark:text-gray-400">password</span>
-                </p>
-            @endif
+                @if ($footer)
+                    <p class="mt-6 text-center text-xs text-gray-400">{{ $footer }}</p>
+                @else
+                    <p class="mt-6 text-center text-xs text-gray-400">
+                        Demo: <span class="font-medium text-gray-500 dark:text-gray-400">admin@example.com</span> / <span class="font-medium text-gray-500 dark:text-gray-400">password</span>
+                    </p>
+                @endif
+            </div>
         </div>
     </div>
 

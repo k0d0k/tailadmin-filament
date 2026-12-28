@@ -24,7 +24,8 @@
 
     $brandPrincipal = app()->bound('active_principal') ? app('active_principal') : null;
     $brandName = $brandPrincipal?->name ?: config('app.name', 'TailAdmin');
-    $favicon = $brandPrincipal?->login_favicon ? Storage::disk('public')->url($brandPrincipal->login_favicon) : null;
+    $loginSetting = \App\Models\Setting::current();
+    $favicon = $loginSetting->favicon ? Storage::disk('public')->url($loginSetting->favicon) : null;
 
     // Load only the selected font (plus Arabic for RTL) from Google Fonts.
     $googleFamilies = [];

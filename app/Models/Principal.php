@@ -35,10 +35,6 @@ class Principal extends Model
         'notes',
         'is_active',
         'domain',
-        'login_logo',
-        'login_favicon',
-        'login_greeting',
-        'login_footer',
     ];
 
     /**
