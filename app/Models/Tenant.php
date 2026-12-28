@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\Auditable;
+use App\Models\Concerns\GeneratesCode;
 use App\Models\Concerns\HasSlug;
 use App\Support\Tenancy\TenantProvisioner;
 use Illuminate\Database\Eloquent\Model;
@@ -16,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Tenant extends Model
 {
-    use Auditable, HasSlug;
+    use Auditable, GeneratesCode, HasSlug;
 
     /**
      * @var list<string>
@@ -26,6 +27,11 @@ class Tenant extends Model
         'principal_id',
         'name',
         'code',
+        'logo',
+        'phone',
+        'address',
+        'contact',
+        'jobtitle',
         'is_active',
     ];
 
@@ -65,5 +71,10 @@ class Tenant extends Model
     public function users(): HasMany
     {
         return $this->hasMany(User::class);
+    }
+
+    protected function codePrefix(): string
+    {
+        return 'TNT-';
     }
 }

@@ -13,6 +13,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Writer\XLSX\Writer as XlsxWriter;
@@ -152,7 +153,7 @@ class ResourceController extends Controller
 
         $data = $request->validate($this->rules($definition, $record));
 
-        $record->update($this->payload($definition, $request, $data));
+        $record->update($this->payload($definition, $request, $data, $record));
         $this->syncRelations($definition, $record, $data);
 
         return redirect()
@@ -405,7 +406,10 @@ class ResourceController extends Controller
         $native = array_map('strtolower', $this->nativeColumns($modelClass));
         $fillable = array_map('strtolower', $model->getFillable());
 
-        $names = array_map(fn ($field) => $field['name'], $definition['fields']);
+        $names = array_map(
+            fn ($field) => $field['name'],
+            array_filter($definition['fields'], fn ($field) => ($field['type'] ?? null) !== 'image'),
+        );
         $names[] = 'slug';
 
         $columns = [];
@@ -535,7 +539,7 @@ class ResourceController extends Controller
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
      */
-    protected function payload(array $definition, Request $request, array $data): array
+    protected function payload(array $definition, Request $request, array $data, ?Model $record = null): array
     {
         foreach ($definition['fields'] as $field) {
             $name = $field['name'];
@@ -550,6 +554,21 @@ class ResourceController extends Controller
 
             if ($field['type'] === 'multiselect') {
                 unset($data[$name]);
+            }
+
+            if ($field['type'] === 'image') {
+                if ($request->hasFile($name)) {
+                    $path = $request->file($name)->store('uploads/'.$definition['resource'], 'public');
+
+                    if ($record && filled($previous = $record->getAttribute($name))) {
+                        Storage::disk('public')->delete($previous);
+                    }
+
+                    $data[$name] = $path;
+                } else {
+                    // No new upload: keep the stored image (or the empty value on create).
+                    unset($data[$name]);
+                }
             }
         }
 

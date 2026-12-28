@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\Auditable;
+use App\Models\Concerns\GeneratesCode;
 use App\Models\Concerns\HasSlug;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -13,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Principal extends Model
 {
-    use Auditable, HasSlug;
+    use Auditable, GeneratesCode, HasSlug;
 
     /**
      * @var list<string>
@@ -23,6 +24,14 @@ class Principal extends Model
         'name',
         'code',
         'email',
+        'logo',
+        'phone',
+        'address',
+        'contact',
+        'jobtitle',
+        'skin',
+        'lang',
+        'notes',
         'is_active',
         'domain',
         'login_logo',
@@ -44,6 +53,11 @@ class Principal extends Model
     public function tenants(): HasMany
     {
         return $this->hasMany(Tenant::class);
+    }
+
+    protected function codePrefix(): string
+    {
+        return 'PRN-';
     }
 
     public function users(): HasMany

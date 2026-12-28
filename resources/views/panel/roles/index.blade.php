@@ -28,6 +28,7 @@
                 <table class="ta-table w-full min-w-[900px]" data-role-table>
                     <thead>
                         <tr>
+                            <th class="text-center">{{ __('ui.datatable.number') }}</th>
                             <th class="text-start">{{ __('ui.roles.name') }}</th>
                             <th class="text-start">{{ __('ui.roles.scope') }}</th>
                             <th class="text-start">{{ __('ui.roles.description') }}</th>
@@ -39,6 +40,7 @@
                     <tbody>
                         @forelse ($roles as $role)
                             <tr data-role-row>
+                                <td class="text-center text-gray-400">{{ $loop->iteration }}</td>
                                 <td>
                                     <div class="font-medium text-gray-800 dark:text-gray-100">{{ $role->displayName() }}</div>
                                     <div class="font-mono text-xs text-gray-400">{{ $role->name }}</div>
@@ -79,7 +81,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="py-8 text-center text-sm text-gray-400">{{ __('ui.roles.empty') }}</td>
+                                <td colspan="7" class="py-8 text-center text-sm text-gray-400">{{ __('ui.roles.empty') }}</td>
                             </tr>
                         @endforelse
                     </tbody>

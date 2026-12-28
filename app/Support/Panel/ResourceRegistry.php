@@ -156,9 +156,11 @@ class ResourceRegistry
             'description' => 'Entitas induk tertinggi dalam struktur organisasi.',
             'query' => fn (): Builder => Principal::query()->withCount(['tenants', 'users']),
             'columns' => [
+                ['data' => 'logo', 'title' => 'Logo', 'orderable' => false, 'value' => fn ($r) => Html::image($r->logo, $r->name)],
                 ['data' => 'name', 'title' => 'Nama', 'orderable' => true, 'value' => fn ($r) => Html::text($r->name)],
                 ['data' => 'code', 'title' => 'Kode', 'orderable' => true, 'value' => fn ($r) => '<span class="font-mono text-xs">'.Html::text($r->code).'</span>'],
                 ['data' => 'email', 'title' => 'Email', 'orderable' => true, 'value' => fn ($r) => Html::text($r->email)],
+                ['data' => 'phone', 'title' => 'Telepon', 'orderable' => false, 'value' => fn ($r) => Html::text($r->phone)],
                 ['data' => 'tenants_count', 'title' => 'Tenant', 'orderable' => false, 'className' => 'text-center', 'value' => fn ($r) => Html::count($r->tenants_count)],
                 ['data' => 'is_active', 'title' => 'Status', 'orderable' => false, 'value' => fn ($r) => Html::status($r->is_active)],
             ],
@@ -168,8 +170,15 @@ class ResourceRegistry
             ],
             'fields' => [
                 self::text('name', 'Nama', ['required', 'string', 'max:255'], 'half'),
-                self::text('code', 'Kode', ['nullable', 'string', 'max:50'], 'half'),
                 self::email('email', 'Email', ['nullable', 'email', 'max:255'], 'half'),
+                self::text('phone', 'Telepon', ['nullable', 'string', 'max:50'], 'half'),
+                self::text('contact', 'Kontak', ['nullable', 'string', 'max:255'], 'half'),
+                self::text('jobtitle', 'Jabatan', ['nullable', 'string', 'max:255'], 'half'),
+                self::image('logo', 'Logo', 'half'),
+                self::select('skin', 'Skin', fn (): array => self::skinOptions(), ['nullable', 'string'], 'half', 'Tema warna panel untuk principal ini.'),
+                self::select('lang', 'Bahasa', fn (): array => self::languageOptions(), ['nullable', 'string'], 'half', 'Bahasa default panel untuk principal ini.'),
+                self::textarea('address', 'Alamat', ['nullable', 'string', 'max:1000'], 'full'),
+                self::textarea('notes', 'Catatan', ['nullable', 'string', 'max:1000'], 'full'),
                 self::toggle('is_active', 'Aktif', 'half'),
             ],
             'default_sort' => ['name', 'asc'],
@@ -191,8 +200,10 @@ class ResourceRegistry
             'description' => 'Unit usaha di bawah sebuah principal.',
             'query' => fn (): Builder => Tenant::query()->with('principal')->withCount('users'),
             'columns' => [
+                ['data' => 'logo', 'title' => 'Logo', 'orderable' => false, 'value' => fn ($r) => Html::image($r->logo, $r->name)],
                 ['data' => 'name', 'title' => 'Nama', 'orderable' => true, 'value' => fn ($r) => Html::text($r->name)],
                 ['data' => 'code', 'title' => 'Kode', 'orderable' => true, 'value' => fn ($r) => '<span class="font-mono text-xs">'.Html::text($r->code).'</span>'],
+                ['data' => 'phone', 'title' => 'Telepon', 'orderable' => false, 'value' => fn ($r) => Html::text($r->phone)],
                 ['data' => 'database', 'title' => 'Database', 'orderable' => false, 'value' => fn ($r) => '<span class="font-mono text-xs text-gray-500 dark:text-gray-400">'.e($r->database ?? '—').'</span>'],
                 ['data' => 'provisioned_at', 'title' => 'Provisi', 'orderable' => false, 'value' => fn ($r) => $r->provision_error !== null
                     ? Html::badge('Error', 'danger')
@@ -209,7 +220,11 @@ class ResourceRegistry
             'fields' => [
                 self::select('principal_id', 'Principal', fn () => Principal::query()->orderBy('name')->pluck('name', 'id')->all(), ['required', 'exists:principals,id'], 'half'),
                 self::text('name', 'Nama', ['required', 'string', 'max:255'], 'half'),
-                self::text('code', 'Kode', ['nullable', 'string', 'max:50'], 'half'),
+                self::text('phone', 'Telepon', ['nullable', 'string', 'max:50'], 'half'),
+                self::text('contact', 'Kontak', ['nullable', 'string', 'max:255'], 'half'),
+                self::text('jobtitle', 'Jabatan', ['nullable', 'string', 'max:255'], 'half'),
+                self::image('logo', 'Logo', 'half'),
+                self::textarea('address', 'Alamat', ['nullable', 'string', 'max:1000'], 'full'),
                 self::toggle('is_active', 'Aktif', 'half'),
             ],
             'default_sort' => ['name', 'asc'],
@@ -470,6 +485,29 @@ class ResourceRegistry
         return compact('name', 'label', 'col', 'help') + ['type' => 'toggle', 'rules' => ['boolean']];
     }
 
+    /**
+     * File upload rendered as a thumbnail plus a file input.
+     *
+     * @param  array<int, string>  $rules
+     * @return array<string, mixed>
+     */
+    protected static function image(string $name, string $label, string $col = 'half', array $rules = [], ?string $help = null): array
+    {
+        return compact('name', 'label', 'col', 'help') + [
+            'type' => 'image',
+            'rules' => $rules ?: ['nullable', 'image', 'max:2048'],
+        ];
+    }
+
+    /**
+     * @param  array<int, string>  $rules
+     * @return array<string, mixed>
+     */
+    protected static function textarea(string $name, string $label, array $rules = [], string $col = 'full', ?string $help = null): array
+    {
+        return compact('name', 'label', 'rules', 'col', 'help') + ['type' => 'textarea'];
+    }
+
     /* ---------------------------------------------------------------------
      | Option builders
      | ------------------------------------------------------------------- */
@@ -480,6 +518,28 @@ class ResourceRegistry
     protected static function permissionOptions(): array
     {
         return Permission::query()->orderBy('name')->pluck('name', 'name')->all();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected static function skinOptions(): array
+    {
+        return collect(config('panel.skins', []))
+            ->map(fn ($skin) => $skin['label'] ?? null)
+            ->filter()
+            ->all();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected static function languageOptions(): array
+    {
+        return collect(config('panel.locales', []))
+            ->map(fn ($locale) => $locale['native'] ?? $locale['label'] ?? null)
+            ->filter()
+            ->all();
     }
 
     /**

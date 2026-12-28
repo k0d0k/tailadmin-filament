@@ -4,6 +4,7 @@ namespace App\Support\Panel;
 
 use DateTimeInterface;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -62,6 +63,22 @@ class Html
     public static function truncate(?string $value, int $limit = 60): string
     {
         return filled($value) ? e(Str::limit($value, $limit)) : '<span class="text-gray-400">—</span>';
+    }
+
+    /**
+     * Render a thumbnail for an image stored on the public disk.
+     */
+    public static function image(?string $path, ?string $alt = null): string
+    {
+        if (blank($path)) {
+            return '<span class="text-gray-400">—</span>';
+        }
+
+        return sprintf(
+            '<img src="%s" alt="%s" class="h-9 w-9 rounded-lg object-cover ring-1 ring-gray-200 dark:ring-gray-700">',
+            e(Storage::disk('public')->url($path)),
+            e((string) $alt),
+        );
     }
 
     public static function date(mixed $value, string $format = 'd/m/Y'): string

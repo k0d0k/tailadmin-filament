@@ -6,6 +6,7 @@
 @section('content')
     <form method="POST"
           action="{{ $record ? route('panel.update', [$resourceKey, $record->slug]) : route('panel.store', $resourceKey) }}"
+          enctype="multipart/form-data"
           class="w-full  space-y-6">
         @csrf
         @if ($record)
@@ -88,6 +89,17 @@
                             <textarea id="field-{{ $field['name'] }}" name="{{ $field['name'] }}" rows="4"
                                       class="ta-textarea @error($field['name']) !border-error-500 @enderror">{{ $field['value'] }}</textarea>
 
+                        @elseif ($field['type'] === 'image')
+                            <div class="flex items-center gap-4">
+                                <img src="{{ filled($field['value']) ? \Illuminate\Support\Facades\Storage::disk('public')->url($field['value']) : '' }}"
+                                     alt="{{ $field['label'] }}"
+                                     class="h-16 w-16 shrink-0 rounded-xl object-cover ring-1 ring-gray-200 dark:ring-gray-700 {{ filled($field['value']) ? '' : 'hidden' }}"
+                                     data-image-preview>
+                                <input type="file" id="field-{{ $field['name'] }}" name="{{ $field['name'] }}" accept="image/*"
+                                       class="ta-input !py-2 @error($field['name']) !border-error-500 @enderror"
+                                       data-image-input>
+                            </div>
+
                         @else
                             <input type="{{ $field['type'] === 'password' ? 'password' : $field['type'] }}"
                                    id="field-{{ $field['name'] }}"
@@ -118,3 +130,21 @@
         </div>
     </form>
 @endsection
+
+@push('scripts')
+<script>
+    document.querySelectorAll('[data-image-input]').forEach((input) => {
+        input.addEventListener('change', () => {
+            const preview = input.closest('div')?.querySelector('[data-image-preview]');
+            const file = input.files?.[0];
+
+            if (!preview || !file) {
+                return;
+            }
+
+            preview.src = URL.createObjectURL(file);
+            preview.classList.remove('hidden');
+        });
+    });
+</script>
+@endpush
