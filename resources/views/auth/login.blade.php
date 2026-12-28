@@ -66,9 +66,8 @@
                     </span>
                 @endif
 
-                <span class="mt-4 text-lg font-semibold tracking-tight text-gray-800 dark:text-gray-100 sm:text-xl">{{ $brandName }}</span>
+                <span class="mt-1.5 text-sm text-gray-500 dark:text-gray-400">{{ $brandName }}</span>
                 <h1 class="mt-1 text-2xl font-semibold tracking-tight text-gray-900 dark:text-white sm:text-[26px]">{{ $greeting }}</h1>
-                <p class="mt-1.5 text-sm text-gray-500 dark:text-gray-400">{{ __('ui.login.subtitle') }}</p>
             </div>
 
             <div class="ta-card mt-7 p-6 shadow-lg shadow-gray-900/5 sm:p-8">
