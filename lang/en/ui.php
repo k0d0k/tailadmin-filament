@@ -73,7 +73,9 @@ return [
     'index' => [
         'list_of' => 'List of :title',
         'server_side_hint' => 'Data is loaded server-side with DataTables',
+        'confirm_title' => 'Confirmation',
         'confirm_delete' => 'Delete this record?',
+        'confirm_delete_yes' => 'Yes, delete',
         'created' => ':name created successfully.',
         'updated' => ':name updated successfully.',
         'deleted' => 'Record deleted successfully.',
@@ -278,6 +280,7 @@ return [
     ],
 
     'datatable' => [
+        'number' => 'No',
         'length_menu' => 'Show _MENU_ entries',
         'info' => 'Showing _START_–_END_ of _TOTAL_ entries',
         'info_empty' => 'No entries',

@@ -2,12 +2,13 @@
 
 namespace Modules\%MODEL%\Models;
 
+use App\Models\Concerns\HasAuthor;
 use App\Models\Concerns\HasSlug;%TENANT_IMPORT%
 use Illuminate\Database\Eloquent\Model;
 
 class %MODEL% extends Model
 {
-    use HasSlug;%TENANT_TRAIT%
+    use HasSlug, HasAuthor;%TENANT_TRAIT%
 
     /**
      * Database connection this module is bound to (central or tenant).
@@ -21,6 +22,8 @@ class %MODEL% extends Model
      */
     protected $fillable = [
         'slug',
+        'created_by',
+        'updated_by',
 %FILLABLE%
     ];
 %CASTS%

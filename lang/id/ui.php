@@ -73,7 +73,9 @@ return [
     'index' => [
         'list_of' => 'Daftar :title',
         'server_side_hint' => 'Data dimuat secara server-side dengan DataTables',
+        'confirm_title' => 'Konfirmasi',
         'confirm_delete' => 'Hapus data ini?',
+        'confirm_delete_yes' => 'Ya, hapus',
         'created' => ':name berhasil dibuat.',
         'updated' => ':name berhasil diperbarui.',
         'deleted' => 'Data berhasil dihapus.',
@@ -278,6 +280,7 @@ return [
     ],
 
     'datatable' => [
+        'number' => 'No',
         'length_menu' => 'Tampilkan _MENU_ data',
         'info' => 'Menampilkan _START_–_END_ dari _TOTAL_ data',
         'info_empty' => 'Tidak ada data',

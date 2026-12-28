@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasAuthor;
 use App\Models\Concerns\HasSlug;
 use Illuminate\Database\Eloquent\Model;
 
 class %MODEL% extends Model
 {
-    use HasSlug;
+    use HasSlug, HasAuthor;
 
     /**
      * Attribute the slug is generated from.
@@ -19,6 +20,8 @@ class %MODEL% extends Model
      */
     protected $fillable = [
         'slug',
+        'created_by',
+        'updated_by',
 %FILLABLE%
     ];
 %CASTS%

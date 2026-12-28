@@ -289,7 +289,7 @@ class ModuleGenerator extends CrudGenerator
      */
     protected function normalizeFields(array $fields): array
     {
-        $reserved = ['id', 'slug', 'tenant_id', 'created_at', 'updated_at', 'deleted_at'];
+        $reserved = ['id', 'slug', 'tenant_id', 'created_by', 'updated_by', 'created_at', 'updated_at', 'deleted_at'];
 
         return collect($fields)
             ->map(function (array $field): array {

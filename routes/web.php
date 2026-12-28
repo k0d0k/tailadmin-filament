@@ -49,11 +49,11 @@ Route::middleware(['auth', 'tenant'])->group(function () {
 
     Route::get('panel/roles', [RoleController::class, 'index'])->name('panel.roles.index');
     Route::post('panel/roles', [RoleController::class, 'store'])->name('panel.roles.store');
-    Route::get('panel/roles/{role}/access', [RoleController::class, 'access'])->name('panel.roles.access');
-    Route::post('panel/roles/{role}/access', [RoleController::class, 'saveAccess'])->name('panel.roles.saveAccess');
-    Route::get('panel/roles/{role}/edit', [RoleController::class, 'edit'])->name('panel.roles.edit');
-    Route::put('panel/roles/{role}', [RoleController::class, 'update'])->name('panel.roles.update');
-    Route::delete('panel/roles/{role}', [RoleController::class, 'destroy'])->name('panel.roles.destroy');
+    Route::get('panel/roles/{role:slug}/access', [RoleController::class, 'access'])->name('panel.roles.access');
+    Route::post('panel/roles/{role:slug}/access', [RoleController::class, 'saveAccess'])->name('panel.roles.saveAccess');
+    Route::get('panel/roles/{role:slug}/edit', [RoleController::class, 'edit'])->name('panel.roles.edit');
+    Route::put('panel/roles/{role:slug}', [RoleController::class, 'update'])->name('panel.roles.update');
+    Route::delete('panel/roles/{role:slug}', [RoleController::class, 'destroy'])->name('panel.roles.destroy');
 
     Route::get('panel/report-builder', [ReportBuilderController::class, 'index'])->name('panel.report-builder');
     Route::post('panel/report-builder/run', [ReportBuilderController::class, 'run'])->name('panel.report-builder.run');

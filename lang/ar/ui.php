@@ -73,7 +73,9 @@ return [
     'index' => [
         'list_of' => 'قائمة :title',
         'server_side_hint' => 'يتم تحميل البيانات من الخادم عبر DataTables',
+        'confirm_title' => 'تأكيد',
         'confirm_delete' => 'حذف هذا السجل؟',
+        'confirm_delete_yes' => 'نعم، احذف',
         'created' => 'تم إنشاء :name بنجاح.',
         'updated' => 'تم تحديث :name بنجاح.',
         'deleted' => 'تم حذف السجل بنجاح.',
@@ -278,6 +280,7 @@ return [
     ],
 
     'datatable' => [
+        'number' => 'رقم',
         'length_menu' => 'عرض _MENU_ مدخلات',
         'info' => 'عرض _START_–_END_ من _TOTAL_ مدخل',
         'info_empty' => 'لا توجد مدخلات',

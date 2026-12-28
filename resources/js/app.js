@@ -1,5 +1,6 @@
 import './bootstrap';
 import DataTable from 'datatables.net';
+import Swal from 'sweetalert2';
 
 /* --------------------------------------------------------------------------
  * Shared configuration injected by the layout.
@@ -244,24 +245,39 @@ function initDataTables() {
     document.querySelectorAll('[data-datatable]').forEach((el) => {
         const columns = JSON.parse(el.querySelector('[data-dt-columns]')?.textContent ?? '[]');
 
+        // A leading row-number column is drawn by DataTables itself, so the
+        // server defined column order (and its default sort index) shifts by one.
+        const order = JSON.parse(el.dataset.order ?? '[]').map(([index, direction]) => [index + 1, direction]);
+        const numberColumn = {
+            data: null,
+            title: dtLang.number ?? 'No',
+            orderable: false,
+            searchable: false,
+            className: 'text-center w-12',
+            render: (data, type, row, meta) => meta.row + meta.settings._iDisplayStart + 1,
+        };
+
         const table = new DataTable(el.querySelector('table'), {
             serverSide: true,
             processing: true,
             autoWidth: false,
-            order: JSON.parse(el.dataset.order ?? '[]'),
+            order,
             pageLength: Number(el.dataset.pageLength ?? 10),
             lengthMenu: [10, 25, 50, 100],
             ajax: {
                 url: el.dataset.endpoint,
                 data: (data) => Object.assign(data, { filters: collectFilters() }),
             },
-            columns: columns.map((column) => ({
-                data: column.data,
-                title: column.title ?? '',
-                orderable: column.orderable ?? false,
-                searchable: false,
-                className: column.className ?? '',
-            })),
+            columns: [
+                numberColumn,
+                ...columns.map((column) => ({
+                    data: column.data,
+                    title: column.title ?? '',
+                    orderable: column.orderable ?? false,
+                    searchable: false,
+                    className: column.className ?? '',
+                })),
+            ],
             layout: {
                 topStart: 'pageLength',
                 topEnd: 'search',
@@ -310,6 +326,32 @@ function initDataTables() {
 /* --------------------------------------------------------------------------
  * Row actions (delete via AJAX)
  * ------------------------------------------------------------------------ */
+async function confirmDialog(message) {
+    const labels = CONFIG.labels ?? {};
+
+    if (typeof Swal === 'undefined') {
+        return window.confirm(message);
+    }
+
+    const dark = document.documentElement.classList.contains('dark');
+    const result = await Swal.fire({
+        title: labels.confirmTitle ?? 'Konfirmasi',
+        text: message,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: labels.confirmYes ?? 'Ya, hapus',
+        cancelButtonText: labels.cancel ?? 'Batal',
+        reverseButtons: true,
+        focusCancel: true,
+        confirmButtonColor: '#f04438',
+        cancelButtonColor: '#6b7280',
+        background: dark ? '#1d2939' : '#ffffff',
+        color: dark ? '#e4e7ec' : '#344054',
+    });
+
+    return result.isConfirmed;
+}
+
 function initRowActions() {
     document.addEventListener('click', async (event) => {
         const button = event.target.closest('[data-delete-url]');
@@ -319,7 +361,7 @@ function initRowActions() {
 
         event.preventDefault();
 
-        if (!window.confirm(button.dataset.confirm ?? CONFIG.labels?.confirmDelete ?? 'Delete?')) {
+        if (!await confirmDialog(button.dataset.confirm ?? CONFIG.labels?.confirmDelete ?? 'Delete?')) {
             return;
         }
 
@@ -469,8 +511,8 @@ function initMenuBuilder() {
             details.classList.toggle('grid', !hidden);
         });
 
-        node.querySelector('[data-remove-node]')?.addEventListener('click', () => {
-            if (window.confirm(CONFIG.labels?.confirmDelete ?? 'Delete?')) {
+        node.querySelector('[data-remove-node]')?.addEventListener('click', async () => {
+            if (await confirmDialog(CONFIG.labels?.confirmDelete ?? 'Delete?')) {
                 node.remove();
             }
         });

@@ -37,6 +37,14 @@ class Role extends SpatieRole
     }
 
     /**
+     * Roles are addressed by their slug in panel URLs, e.g. panel/roles/operator/edit.
+     */
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+
+    /**
      * Menus this role has access to, with the granted abilities on the pivot.
      */
     public function menus(): BelongsToMany

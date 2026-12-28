@@ -65,6 +65,7 @@
             modes: @json($modeLabels),
             datatable: {
                 placeholder: @json(__('ui.datatable.placeholder')),
+                number: @json(__('ui.datatable.number')),
                 lengthMenu: @json(__('ui.datatable.length_menu')),
                 info: @json(__('ui.datatable.info')),
                 infoEmpty: @json(__('ui.datatable.info_empty')),
@@ -76,8 +77,11 @@
             labels: {
                 showMenu: @json(__('ui.topbar.show_menu')),
                 hideMenu: @json(__('ui.topbar.hide_menu')),
+                confirmTitle: @json(__('ui.index.confirm_title')),
                 confirmDelete: @json(__('ui.index.confirm_delete')),
+                confirmYes: @json(__('ui.index.confirm_delete_yes')),
                 deleted: @json(__('ui.index.deleted')),
+                cancel: @json(__('ui.actions.cancel')),
             },
         };
     </script>
