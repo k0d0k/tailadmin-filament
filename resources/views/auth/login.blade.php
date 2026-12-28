@@ -50,7 +50,11 @@
     <div class="flex min-h-full items-center justify-center px-4 py-10">
         <div class="w-full max-w-md">
             <div class="mb-6 flex items-center justify-center gap-2.5">
-                @if ($logo)
+              
+            </div>
+
+            <div class="ta-card p-6 sm:p-8">
+                  @if ($logo)
                     <img src="{{ $logo }}" alt="{{ $brandName }}" class="h-10 w-auto max-w-[10rem] object-contain">
                 @else
                     <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-500 text-white shadow-sm">
@@ -58,11 +62,7 @@
                     </span>
                 @endif
                 <span class="text-xl font-semibold text-gray-800 dark:text-gray-100">{{ $brandName }}</span>
-            </div>
-
-            <div class="ta-card p-6 sm:p-8">
                 <h1 class="text-xl font-semibold text-gray-800 dark:text-gray-100">{{ $greeting }}</h1>
-                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ __('ui.login.subtitle') }}</p>
 
                 @if ($errors->any())
                     <div class="mt-5 rounded-xl border border-error-500/20 bg-error-50 px-4 py-3 text-sm text-error-600 dark:border-error-500/30 dark:bg-error-500/10 dark:text-error-500">
