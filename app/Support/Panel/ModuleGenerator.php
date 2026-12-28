@@ -8,6 +8,7 @@ use App\Models\Permission;
 use App\Models\Role;
 use App\Support\Acl;
 use App\Support\CrudGenerator;
+use App\Support\Tenancy\TenantDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
@@ -144,7 +145,7 @@ class ModuleGenerator extends CrudGenerator
         $this->put($providerPath, $this->render('provider', [
             'MODEL' => $model,
             'NOTE' => $isTenant
-                ? 'Migrasi modul ini berada di Database/Migrations/Tenant dan dijalankan saat provisi tenant.'
+                ? 'Migrasi modul ini berada di Database/Migrations/Tenant, dijalankan pada tenant aktif saat modul dibuat dan diulang saat provisi tenant.'
                 : 'Migrasi pusat modul ini dimuat otomatis oleh provider.',
             'BOOT' => $isTenant
                 ? "        //\n"
@@ -205,9 +206,17 @@ class ModuleGenerator extends CrudGenerator
             ],
         );
 
-        // 8. Run the migration — only for central modules. Tenant migrations
-        //    are applied when a tenant database is provisioned.
-        if (! $isTenant) {
+        // 8. Run the migration. Central modules migrate on the default
+        //    connection; tenant modules migrate on the active tenant connection
+        //    so their table exists right away (the migration also runs for
+        //    every tenant during provisioning).
+        if ($isTenant) {
+            Artisan::call('migrate', [
+                '--database' => TenantDatabase::CONNECTION,
+                '--path' => 'Modules/'.$model.'/Database/Migrations/Tenant',
+                '--force' => true,
+            ]);
+        } else {
             Artisan::call('migrate', [
                 '--path' => 'Modules/'.$model.'/Database/Migrations',
                 '--force' => true,
