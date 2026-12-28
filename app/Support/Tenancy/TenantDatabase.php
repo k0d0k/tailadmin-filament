@@ -53,7 +53,7 @@ class TenantDatabase
     public function name(Tenant $tenant): string
     {
         return $tenant->getAttribute('database')
-            ?: config('tenancy.prefix').Str::slug((string) ($tenant->slug ?: 'tenant-'.$tenant->getKey()), '_');
+            ?: config('tenancy.tenant_db_prefix').Str::slug((string) ($tenant->slug ?: 'tenant-'.$tenant->getKey()), '_');
     }
 
     /**
