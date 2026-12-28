@@ -7,6 +7,7 @@ use App\Http\Controllers\Panel\GeneratorController;
 use App\Http\Controllers\Panel\LocaleController;
 use App\Http\Controllers\Panel\MenuBuilderController;
 use App\Http\Controllers\Panel\PasswordController;
+use App\Http\Controllers\Panel\PreferenceController;
 use App\Http\Controllers\Panel\ProfileController;
 use App\Http\Controllers\Panel\ReportBuilderController;
 use App\Http\Controllers\Panel\ResourceController;
@@ -24,6 +25,9 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware(['auth', 'tenant'])->group(function () {
     Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
+
+    Route::post('preference/principal', [PreferenceController::class, 'switchPrincipal'])->name('preference.principal');
+    Route::post('preference/tenant', [PreferenceController::class, 'switchTenant'])->name('preference.tenant');
 
     Route::get('panel', DashboardController::class)->name('panel.dashboard');
 

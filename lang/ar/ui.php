@@ -28,6 +28,9 @@ return [
         'hide_menu' => 'إخفاء القائمة',
         'show_menu' => 'إظهار القائمة',
         'change_theme' => 'تبديل المظهر',
+        'active_principal' => 'الرئيسي النشط',
+        'active_tenant' => 'المستأجر النشط',
+        'all_tenants' => 'كل المستأجرين',
     ],
 
     'actions' => [

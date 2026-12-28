@@ -45,6 +45,16 @@ class User extends Authenticatable implements FilamentUser
     }
 
     /**
+     * Whether the account operates at the principal (central) level. Such users
+     * are not bound to a single tenant and may pick the active principal and
+     * tenant from the topbar switcher.
+     */
+    public function isPrincipal(): bool
+    {
+        return $this->getAttribute('tenant_id') === null;
+    }
+
+    /**
      * Only users with explicit permissions may enter Filament.
      * The super-admin role remains the explicit administrative bypass.
      */

@@ -28,6 +28,9 @@ return [
         'hide_menu' => 'Sembunyikan menu',
         'show_menu' => 'Tampilkan menu',
         'change_theme' => 'Ganti tema',
+        'active_principal' => 'Principal Aktif',
+        'active_tenant' => 'Tenant Aktif',
+        'all_tenants' => 'Semua Tenant',
     ],
 
     'actions' => [

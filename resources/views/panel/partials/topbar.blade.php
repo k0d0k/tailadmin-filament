@@ -13,6 +13,21 @@
     $skins = config('panel.skins', []);
     $currentMode = config('panel.default_mode', 'system');
 
+    // Active principal (mitra) & tenant (cabang) resolved by ResolveTenant.
+    $isPrincipal = $user?->isPrincipal() ?? false;
+    $activePrincipal = app()->bound('active_principal') ? app('active_principal') : null;
+    $activeTenantId = session('active_tenant_id');
+
+    $principals = $isPrincipal
+        ? \App\Models\Principal::query()->orderBy('name')->get()
+        : collect();
+
+    $tenants = $activePrincipal
+        ? $activePrincipal->tenants()->orderBy('name')->get()
+        : collect();
+
+    $select = 'h-10 max-w-[16rem] cursor-pointer appearance-none rounded-lg border border-gray-200 bg-white py-0 pl-3.5 pr-9 text-sm font-medium text-gray-600 outline-none transition hover:bg-gray-50 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-white/5';
+
     $menuPanel = 'absolute mt-2 hidden overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800';
     $menuItem = 'flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-gray-600 transition hover:bg-gray-50 data-[active=true]:bg-brand-50 data-[active=true]:font-medium data-[active=true]:text-brand-600 dark:text-gray-300 dark:hover:bg-white/5 dark:data-[active=true]:bg-brand-500/15 dark:data-[active=true]:text-brand-400';
 @endphp
@@ -37,6 +52,39 @@
         </div>
 
         <div class="flex items-center gap-2 sm:gap-3">
+            {{-- Principal (mitra) switcher --}}
+            @if ($isPrincipal && $principals->count())
+                <form method="POST" action="{{ route('preference.principal') }}" class="relative hidden sm:block">
+                    @csrf
+                    <select name="principal_id" onchange="this.form.submit()" class="{{ $select }}"
+                            aria-label="{{ __('ui.topbar.active_principal') }}">
+                        @foreach ($principals as $principal)
+                            <option value="{{ $principal->getKey() }}" @selected($activePrincipal && $activePrincipal->getKey() === $principal->getKey())>
+                                {{ __('ui.topbar.active_principal') }}: {{ $principal->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <x-panel-icon name="chevron-down" class="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                </form>
+            @endif
+
+            {{-- Tenant (cabang) switcher --}}
+            @if ($tenants->count())
+                <form method="POST" action="{{ route('preference.tenant') }}" class="relative hidden sm:block">
+                    @csrf
+                    <select name="tenant_id" onchange="this.form.submit()" class="{{ $select }}"
+                            aria-label="{{ __('ui.topbar.active_tenant') }}">
+                        <option value="">{{ __('ui.topbar.all_tenants') }}</option>
+                        @foreach ($tenants as $tenant)
+                            <option value="{{ $tenant->getKey() }}" @selected((string) $activeTenantId === (string) $tenant->getKey())>
+                                {{ $tenant->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <x-panel-icon name="chevron-down" class="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                </form>
+            @endif
+
             {{-- Colour mode --}}
             <div class="relative">
                 <button type="button" data-dropdown-toggle="mode-menu" class="ta-icon-btn" aria-label="{{ __('ui.topbar.change_theme') }}">

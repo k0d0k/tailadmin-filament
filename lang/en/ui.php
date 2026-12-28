@@ -28,6 +28,9 @@ return [
         'hide_menu' => 'Hide menu',
         'show_menu' => 'Show menu',
         'change_theme' => 'Toggle theme',
+        'active_principal' => 'Active Principal',
+        'active_tenant' => 'Active Tenant',
+        'all_tenants' => 'All Tenants',
     ],
 
     'actions' => [
