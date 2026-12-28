@@ -93,6 +93,8 @@ return [
         'password' => 'Password',
         'remember' => 'Remember me',
         'submit' => 'Sign in',
+        'show_password' => 'Show password',
+        'hide_password' => 'Hide password',
         'failed' => 'These credentials do not match our records.',
     ],
 

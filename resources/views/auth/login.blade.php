@@ -47,43 +47,75 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="h-full">
-    <div class="flex min-h-full items-center justify-center px-4 py-10">
-        <div class="w-full max-w-md">
-            <div class="mb-6 flex items-center justify-center gap-2.5">
-              
-            </div>
+    <div class="relative flex min-h-full flex-col items-center justify-center overflow-hidden px-4 py-8 sm:px-6 sm:py-12">
+        {{-- Decorative brand glow (kept behind the content). --}}
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
+            <div class="absolute -top-20 -end-16 h-72 w-72 rounded-full bg-brand-500/10 blur-3xl"></div>
+            <div class="absolute -bottom-24 -start-16 h-80 w-80 rounded-full bg-brand-500/10 blur-3xl"></div>
+        </div>
 
-            <div class="ta-card p-6 sm:p-8">
-                  @if ($logo)
-                    <img src="{{ $logo }}" alt="{{ $brandName }}" class="h-10 w-auto max-w-[10rem] object-contain">
+        <div class="w-full max-w-md">
+            {{-- Brand, greeting and subtitle, centred above the form. --}}
+            <div class="flex flex-col items-center text-center">
+                @if ($logo)
+                    <img src="{{ $logo }}" alt="{{ $brandName }}"
+                         class="h-14 w-auto max-w-[12rem] object-contain sm:h-16">
                 @else
-                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-500 text-white shadow-sm">
-                        <x-panel-icon name="sparkles" class="h-5 w-5" />
+                    <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-500 text-white shadow-lg shadow-brand-500/30 sm:h-16 sm:w-16">
+                        <x-panel-icon name="sparkles" class="h-7 w-7" />
                     </span>
                 @endif
-                <span class="text-xl font-semibold text-gray-800 dark:text-gray-100">{{ $brandName }}</span>
-                <h1 class="text-xl font-semibold text-gray-800 dark:text-gray-100">{{ $greeting }}</h1>
 
+                <span class="mt-4 text-lg font-semibold tracking-tight text-gray-800 dark:text-gray-100 sm:text-xl">{{ $brandName }}</span>
+                <h1 class="mt-1 text-2xl font-semibold tracking-tight text-gray-900 dark:text-white sm:text-[26px]">{{ $greeting }}</h1>
+                <p class="mt-1.5 text-sm text-gray-500 dark:text-gray-400">{{ __('ui.login.subtitle') }}</p>
+            </div>
+
+            <div class="ta-card mt-7 p-6 shadow-lg shadow-gray-900/5 sm:p-8">
                 @if ($errors->any())
-                    <div class="mt-5 rounded-xl border border-error-500/20 bg-error-50 px-4 py-3 text-sm text-error-600 dark:border-error-500/30 dark:bg-error-500/10 dark:text-error-500">
-                        {{ $errors->first() }}
+                    <div class="mb-5 flex items-start gap-2.5 rounded-xl border border-error-500/20 bg-error-50 px-4 py-3 text-sm text-error-600 dark:border-error-500/30 dark:bg-error-500/10 dark:text-error-500">
+                        <x-panel-icon name="exclamation-triangle" class="mt-0.5 h-4 w-4 shrink-0" />
+                        <span>{{ $errors->first() }}</span>
                     </div>
                 @endif
 
-                <form method="POST" action="{{ route('login') }}" class="mt-6 space-y-5">
+                <form method="POST" action="{{ route('login') }}" class="space-y-5">
                     @csrf
 
                     <div>
                         <label for="email" class="ta-label">{{ __('ui.login.email') }}</label>
-                        <input type="email" id="email" name="email" value="{{ old('email') }}" required autofocus
-                               class="ta-input @error('email') !border-error-500 @enderror"
-                               placeholder="nama@perusahaan.com">
+                        <div class="relative">
+                            <span class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3.5 text-gray-400">
+                                <x-panel-icon name="envelope" class="h-5 w-5" />
+                            </span>
+                            <input type="email" id="email" name="email" value="{{ old('email') }}" required autofocus
+                                   class="ta-input !ps-10 @error('email') !border-error-500 @enderror"
+                                   placeholder="nama@perusahaan.com">
+                        </div>
+                        @error('email')
+                            <p class="ta-help !text-error-500">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <div>
                         <label for="password" class="ta-label">{{ __('ui.login.password') }}</label>
-                        <input type="password" id="password" name="password" required autocomplete="current-password"
-                               class="ta-input" placeholder="••••••••">
+                        <div class="relative">
+                            <span class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3.5 text-gray-400">
+                                <x-panel-icon name="lock-closed" class="h-5 w-5" />
+                            </span>
+                            <input type="password" id="password" name="password" required autocomplete="current-password"
+                                   class="ta-input !ps-10 !pe-11" placeholder="••••••••" data-password-input
+                                   @error('password') aria-invalid="true" @enderror>
+                            <button type="button" data-password-toggle aria-pressed="false"
+                                    aria-label="{{ __('ui.login.show_password') }}"
+                                    class="absolute inset-y-0 end-0 flex items-center pe-3.5 text-gray-400 transition hover:text-gray-600 dark:hover:text-gray-200">
+                                <span data-password-icon="show"><x-panel-icon name="eye" class="h-5 w-5" /></span>
+                                <span data-password-icon="hide" class="hidden"><x-panel-icon name="eye-slash" class="h-5 w-5" /></span>
+                            </button>
+                        </div>
+                        @error('password')
+                            <p class="ta-help !text-error-500">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <label class="inline-flex cursor-pointer items-center gap-2.5">
@@ -92,21 +124,43 @@
                         <span class="text-sm text-gray-600 dark:text-gray-300">{{ __('ui.login.remember') }}</span>
                     </label>
 
-                    <button type="submit" class="ta-btn-primary w-full !py-3">
+                    <button type="submit" class="ta-btn-primary w-full !py-3 text-base">
                         {{ __('ui.login.submit') }}
                     </button>
                 </form>
-                 @if ($footer)
+            </div>
+
+            @if ($footer)
                 <p class="mt-6 text-center text-xs text-gray-400">{{ $footer }}</p>
             @else
                 <p class="mt-6 text-center text-xs text-gray-400">
                     Demo: <span class="font-medium text-gray-500 dark:text-gray-400">admin@example.com</span> / <span class="font-medium text-gray-500 dark:text-gray-400">password</span>
                 </p>
             @endif
-            </div>
-
-           
         </div>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('[data-password-toggle]').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    var wrapper = button.parentElement;
+                    var input = wrapper.querySelector('[data-password-input]');
+
+                    if (!input) {
+                        return;
+                    }
+
+                    var reveal = input.type === 'password';
+                    input.type = reveal ? 'text' : 'password';
+
+                    button.querySelector('[data-password-icon="show"]').classList.toggle('hidden', reveal);
+                    button.querySelector('[data-password-icon="hide"]').classList.toggle('hidden', !reveal);
+                    button.setAttribute('aria-pressed', reveal ? 'true' : 'false');
+                    button.setAttribute('aria-label', reveal ? @json(__('ui.login.hide_password')) : @json(__('ui.login.show_password')));
+                });
+            });
+        });
+    </script>
 </body>
 </html>

@@ -93,6 +93,8 @@ return [
         'password' => 'Password',
         'remember' => 'Ingat saya',
         'submit' => 'Masuk',
+        'show_password' => 'Tampilkan password',
+        'hide_password' => 'Sembunyikan password',
         'failed' => 'Email atau password yang Anda masukkan salah.',
     ],
 
