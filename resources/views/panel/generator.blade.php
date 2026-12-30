@@ -76,8 +76,8 @@
                                 <option value="{{ $value }}" @selected(old('icon') === $value)>{{ $label }}</option>
                             @endforeach
                         </select>
+                        <script type="application/json" data-icon-map>@json($iconMap)</script>
                     </div>
-                    <script type="application/json" data-icon-map>@json($iconMap)</script>
                 </div>
             </div>
         </div>

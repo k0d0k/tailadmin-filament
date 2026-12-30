@@ -82,8 +82,8 @@
                                         <option value="{{ $value }}" @selected((string) $field['value'] === (string) $value)>{{ $label }}</option>
                                     @endforeach
                                 </select>
+                                <script type="application/json" data-icon-map>@json($iconMap)</script>
                             </div>
-                            <script type="application/json" data-icon-map>@json($iconMap)</script>
 
                         @elseif ($field['type'] === 'textarea')
                             <textarea id="field-{{ $field['name'] }}" name="{{ $field['name'] }}" rows="4"
