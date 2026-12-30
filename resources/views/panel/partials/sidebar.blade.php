@@ -132,16 +132,16 @@
     data-sidebar
     class="fixed inset-y-0 left-0 z-40 flex w-[290px] flex-col border-r border-gray-200 bg-white transition-transform duration-300 dark:border-gray-800 dark:bg-gray-900"
 >
-    <div class="flex h-16 shrink-0 items-center gap-2.5 border-b border-gray-100 px-6 dark:border-gray-800">
+    <div class="flex h-16 shrink-0 items-center gap-2.5 border-b border-white/10 bg-brand-500 px-6 dark:bg-brand-600">
         @if ($appLogo)
             <img src="{{ $appLogo }}" alt="{{ $appName }}" class="h-9 w-auto max-w-[160px] shrink-0 object-contain">
         @else
-            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-white shadow-sm">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white shadow-sm">
                 <x-panel-icon name="sparkles" class="h-5 w-5" />
             </span>
         @endif
         <div class="min-w-0 leading-tight">
-            <div class="truncate text-base font-semibold text-gray-800 dark:text-gray-100">{{ $appName }}</div>
+            <div class="truncate text-base font-semibold text-white">{{ $appName }}</div>
         </div>
     </div>
 
