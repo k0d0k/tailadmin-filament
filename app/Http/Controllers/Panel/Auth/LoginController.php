@@ -14,6 +14,10 @@ class LoginController extends Controller
 {
     public function show(Request $request): View
     {
+        // The login page follows the application locale from the .env file
+        // (APP_LOCALE) so the branding texts are shown accordingly.
+        app()->setLocale(config('app.locale'));
+
         return view('auth.login', [
             'setting' => Setting::current(),
         ]);

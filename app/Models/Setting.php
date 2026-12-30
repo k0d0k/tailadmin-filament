@@ -3,11 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Throwable;
 
 /**
- * Central (single row) application settings that drive the public login page:
- * application name, logo, favicon, greeting, footer and brand background.
+ * Central (single row) media settings for the public login page: logo, favicon
+ * and the brand panel background. The per locale texts live in the related
+ * {@see SettingTranslation} rows.
  */
 class Setting extends Model
 {
@@ -15,16 +17,29 @@ class Setting extends Model
      * @var list<string>
      */
     protected $fillable = [
-        'app_name',
-        'heading',
-        'subheading',
         'logo',
         'favicon',
-        'greeting',
-        'sub_greeting',
-        'footer',
         'background',
     ];
+
+    public function translations(): HasMany
+    {
+        return $this->hasMany(SettingTranslation::class);
+    }
+
+    /**
+     * The texts for the given locale, falling back to the application fallback
+     * locale and finally to an empty translation so callers never null check.
+     */
+    public function translation(?string $locale = null): SettingTranslation
+    {
+        $locale ??= config('app.locale');
+        $fallback = config('app.fallback_locale');
+
+        return $this->translations->firstWhere('locale', $locale)
+            ?? $this->translations->firstWhere('locale', $fallback)
+            ?? new SettingTranslation;
+    }
 
     /**
      * The current settings row, or an empty instance when nothing has been
@@ -33,7 +48,7 @@ class Setting extends Model
     public static function current(): self
     {
         try {
-            return static::query()->first() ?? new static;
+            return static::query()->with('translations')->first() ?? new static;
         } catch (Throwable) {
             return new static;
         }

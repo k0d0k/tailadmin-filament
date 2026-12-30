@@ -6,12 +6,13 @@
     $defaultSkin = config('panel.default_skin', 'indigo');
     $defaultMode = config('panel.default_mode', 'system');
 
-    $appName = $setting->app_name ?: __('ui.app.name');
-    $heading = $setting->heading ?: __('ui.login.heading');
-    $subheading = $setting->subheading ?: __('ui.login.subtitle');
-    $greeting = $setting->greeting ?: __('ui.login.tagline');
-    $subGreeting = $setting->sub_greeting;
-    $footer = $setting->footer;
+    $translation = $setting->translation($locale);
+    $appName = $translation->app_name ?: __('ui.app.name');
+    $heading = $translation->heading ?: __('ui.login.heading');
+    $subheading = $translation->subheading ?: __('ui.login.subtitle');
+    $greeting = $translation->greeting ?: __('ui.login.tagline');
+    $subGreeting = $translation->sub_greeting;
+    $footer = $translation->footer;
     $favicon = $setting->favicon ? Storage::disk('public')->url($setting->favicon) : null;
     $logo = $setting->logo ? Storage::disk('public')->url($setting->logo) : null;
     $background = $setting->background ? Storage::disk('public')->url($setting->background) : null;

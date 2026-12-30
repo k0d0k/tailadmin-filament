@@ -35,8 +35,10 @@ return [
 
     'branding' => [
         'title' => 'Login Settings',
-        'subtitle' => 'Configure the application name, logo, favicon, greeting, footer and background of the login page',
+        'subtitle' => 'Configure the logo, favicon, background and login page texts in 3 languages (ID/EN/AR)',
         'heading' => 'Login Page Settings',
+        'texts' => 'Texts',
+        'images' => 'Images',
         'app_name' => 'Application Name',
         'app_name_hint' => 'Application name shown on the login page. Leave empty to use the default.',
         'login_heading' => 'Login Heading',

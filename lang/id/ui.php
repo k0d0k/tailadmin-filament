@@ -35,8 +35,10 @@ return [
 
     'branding' => [
         'title' => 'Pengaturan Login',
-        'subtitle' => 'Atur nama aplikasi, logo, favicon, greeting, footer, dan background halaman login',
+        'subtitle' => 'Atur logo, favicon, background, dan teks halaman login dalam 3 bahasa (ID/EN/AR)',
         'heading' => 'Pengaturan Halaman Login',
+        'texts' => 'Teks',
+        'images' => 'Gambar',
         'app_name' => 'Nama Aplikasi',
         'app_name_hint' => 'Nama aplikasi yang tampil di halaman login. Kosongkan untuk memakai nama bawaan.',
         'login_heading' => 'Judul Login',
