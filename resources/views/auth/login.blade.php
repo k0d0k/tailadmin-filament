@@ -78,7 +78,7 @@
                 <div class="relative">
                     <p class="max-w-sm text-2xl font-semibold leading-snug text-white sm:text-3xl">{{ $greeting }}</p>
                     @if ($subGreeting)
-                        <p class="mt-2 max-w-sm text-sm text-white/70">{{ $subGreeting }}</p>
+                        <p class="mt-2 max-w-sm text-sm text-white">{{ $subGreeting }}</p>
                     @endif
                 </div>
 
@@ -98,8 +98,8 @@
                     <span class="text-lg font-semibold text-gray-800 dark:text-gray-100">{{ $appName }}</span>
                 </div>
 
-                <h1 class="text-2xl font-semibold tracking-tight text-gray-900 dark:text-white">{{ $heading }}</h1>
-                <p class="mt-1.5 text-sm text-gray-500 dark:text-gray-400">{{ $subheading }}</p>
+                <h1 class="text-center text-2xl font-semibold tracking-tight text-gray-900 lg:text-left dark:text-white">{{ $heading }}</h1>
+                <p class="mt-1.5 text-center text-sm text-gray-500 lg:text-left dark:text-gray-400">{{ $subheading }}</p>
 
                 @if ($errors->any())
                     <div class="mt-6 flex items-start gap-2.5 rounded-xl border border-error-500/20 bg-error-50 px-4 py-3 text-sm text-error-600 dark:border-error-500/30 dark:bg-error-500/10 dark:text-error-500">
