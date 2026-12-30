@@ -74,6 +74,7 @@
                         </span>
                     @endif
                     <span class="text-lg font-semibold text-white">{{ $appName }}</span>
+                    
                 </div>
 
                 <div class="relative">
