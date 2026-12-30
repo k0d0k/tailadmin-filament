@@ -298,7 +298,7 @@ class ModuleGenerator extends CrudGenerator
 
                 return [
                     'name' => $name,
-                    'label' => filled($field['label'] ?? null) ? (string) $field['label'] : Str::headline($name),
+                    'label' => $this->normalizeLabel($field['label'] ?? null, $name),
                     'type' => array_key_exists($type, self::FIELD_TYPES) ? $type : 'string',
                     'nullable' => (bool) ($field['nullable'] ?? false),
                     'default' => filled($field['default'] ?? null) ? (string) $field['default'] : null,
@@ -320,6 +320,49 @@ class ModuleGenerator extends CrudGenerator
             })
             ->values()
             ->all();
+    }
+
+    /**
+     * Normalize a field label into a per-locale map (id/en/ar). A plain string
+     * (legacy input) is replicated across every locale and any locale left
+     * blank falls back to the headline of the column name.
+     *
+     * @return array<string, string>
+     */
+    protected function normalizeLabel(mixed $label, string $name): array
+    {
+        $fallback = Str::headline($name);
+
+        if (is_string($label)) {
+            $label = ['id' => $label, 'en' => $label, 'ar' => $label];
+        }
+
+        $label = is_array($label) ? $label : [];
+
+        $normalized = [];
+
+        foreach (['id', 'en', 'ar'] as $locale) {
+            $normalized[$locale] = filled($label[$locale] ?? null)
+                ? (string) $label[$locale]
+                : $fallback;
+        }
+
+        return $normalized;
+    }
+
+    /**
+     * Render a per-locale label map as a PHP array literal for the generated
+     * PanelResource definition, e.g. ['id' => '..', 'en' => '..', 'ar' => '..'].
+     *
+     * @param  array<string, mixed>  $label
+     */
+    protected function labelLiteral(array $label): string
+    {
+        $pairs = collect(['id', 'en', 'ar'])
+            ->map(fn (string $locale): string => $this->quote($locale).' => '.$this->quote((string) ($label[$locale] ?? '')))
+            ->implode(', ');
+
+        return '['.$pairs.']';
     }
 
     /**
@@ -349,7 +392,7 @@ class ModuleGenerator extends CrudGenerator
             ->map(function (array $field): string {
                 $orderable = in_array($field['type'], ['text', 'boolean'], true) ? 'false' : 'true';
 
-                return "                ['data' => '{$field['name']}', 'title' => ".$this->quote($field['label'])
+                return "                ['data' => '{$field['name']}', 'title' => ".$this->labelLiteral($field['label'])
                     .", 'orderable' => {$orderable}, 'value' => fn (\$r) => ".$this->columnValue($field).'],';
             })
             ->implode("\n");
@@ -403,7 +446,7 @@ class ModuleGenerator extends CrudGenerator
                     return null;
                 }
 
-                return "                ['name' => '{$field['name']}', 'label' => ".$this->quote($field['label'])
+                return "                ['name' => '{$field['name']}', 'label' => ".$this->labelLiteral($field['label'])
                     .", 'type' => 'select', 'options' => {$options}],";
             })
             ->filter()
@@ -425,7 +468,7 @@ class ModuleGenerator extends CrudGenerator
                     ->map(fn (string $rule): string => $this->quote($rule))
                     ->implode(', ');
 
-                return "                ['name' => '{$field['name']}', 'label' => ".$this->quote($field['label'])
+                return "                ['name' => '{$field['name']}', 'label' => ".$this->labelLiteral($field['label'])
                     .", 'type' => '{$type}'{$options}, 'rules' => [{$rules}], 'update_rules' => [], 'col' => '"
                     .($type === 'textarea' ? 'full' : 'half')."', 'help' => null],";
             })

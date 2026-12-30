@@ -120,9 +120,13 @@
                         @endforeach
                     </select>
                 </div>
-                <div>
+                <div class="sm:col-span-2 lg:col-span-3">
                     <label class="ta-label">{{ __('ui.generator.label') }}</label>
-                    <input type="text" name="fields[__IDX__][label]" class="ta-input" placeholder="Product Name">
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                        <input type="text" name="fields[__IDX__][label][id]" class="ta-input" placeholder="{{ __('ui.generator.label_id') }}">
+                        <input type="text" name="fields[__IDX__][label][en]" class="ta-input" placeholder="{{ __('ui.generator.label_en') }}">
+                        <input type="text" name="fields[__IDX__][label][ar]" class="ta-input" placeholder="{{ __('ui.generator.label_ar') }}">
+                    </div>
                 </div>
                 <div>
                     <label class="ta-label">{{ __('ui.generator.dropdown_options') }}</label>
@@ -179,8 +183,15 @@
             const row = holder.firstElementChild;
 
             if (data.name) row.querySelector('[name$="[name]"]').value = data.name;
-            if (data.label) row.querySelector('[name$="[label]"]').value = data.label;
             if (data.options) row.querySelector('[name$="[options]"]').value = data.options;
+
+            const labels = data.label && typeof data.label === 'object'
+                ? data.label
+                : (data.label ? { id: data.label, en: data.label, ar: data.label } : {});
+            ['id', 'en', 'ar'].forEach((locale) => {
+                const input = row.querySelector(`[name$="[label][${locale}]"]`);
+                if (input && labels[locale]) input.value = labels[locale];
+            });
             if (data.default) row.querySelector('[name$="[default]"]').value = data.default;
 
             if (data.type) {

@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('%TABLE%', function (Blueprint $table): void {
-            $table->id();
+            $table->uuid('id')->primary();
 %TENANT_COLUMN%            $table->string('slug')->unique();
 %COLUMNS%
             $table->timestamps();

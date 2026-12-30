@@ -60,6 +60,28 @@ class Html
         return filled($value) ? e($value) : '<span class="text-gray-400">—</span>';
     }
 
+    /**
+     * Resolve a label that is either a plain string or a per-locale map
+     * (['id' => ..., 'en' => ..., 'ar' => ...]) against the active locale, with
+     * a fallback chain (locale → id → en → first value).
+     */
+    public static function label(mixed $label): string
+    {
+        if (is_array($label)) {
+            $locale = app()->getLocale();
+
+            foreach ([$locale, 'id', 'en', 'ar'] as $candidate) {
+                if (filled($label[$candidate] ?? null)) {
+                    return (string) $label[$candidate];
+                }
+            }
+
+            return (string) (reset($label) ?: '');
+        }
+
+        return (string) $label;
+    }
+
     public static function truncate(?string $value, int $limit = 60): string
     {
         return filled($value) ? e(Str::limit($value, $limit)) : '<span class="text-gray-400">—</span>';

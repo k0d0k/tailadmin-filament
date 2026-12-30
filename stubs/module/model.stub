@@ -4,11 +4,12 @@ namespace Modules\%MODEL%\Models;
 
 use App\Models\Concerns\HasAuthor;
 use App\Models\Concerns\HasSlug;%TENANT_IMPORT%
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
 class %MODEL% extends Model
 {
-    use HasSlug, HasAuthor;%TENANT_TRAIT%
+    use HasUuids, HasSlug, HasAuthor;%TENANT_TRAIT%
 
     /**
      * Database connection this module is bound to (central or tenant).

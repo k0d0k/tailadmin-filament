@@ -29,7 +29,7 @@ class ReportRegistry
         foreach (ResourceRegistry::all() as $key => $definition) {
             $sources[$key] = [
                 'key' => $key,
-                'title' => $definition['title'] ?? $key,
+                'title' => Html::label($definition['title'] ?? $key),
                 'fields' => self::catalog($definition),
             ];
         }
@@ -59,7 +59,7 @@ class ReportRegistry
 
             $fields[] = [
                 'key' => $data,
-                'title' => $column['title'] ?? $data,
+                'title' => Html::label($column['title'] ?? $data),
                 'group' => $relation ? 'relation' : 'primary',
                 'relation' => $relation,
             ];

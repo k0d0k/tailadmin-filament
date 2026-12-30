@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Panel;
 
 use App\Http\Controllers\Controller;
+use App\Support\Panel\Html;
 use App\Support\Panel\IconLibrary;
 use App\Support\Panel\ResourceRegistry;
 use Illuminate\Contracts\View\View;
@@ -196,7 +197,7 @@ class ResourceController extends Controller
         abort_unless(in_array($format, ['csv', 'xlsx'], true), 404);
 
         $rows = $this->query($definition, $request)->get();
-        $headers = array_map(fn ($column) => $column['title'], $definition['columns']);
+        $headers = array_map(fn ($column) => Html::label($column['title']), $definition['columns']);
 
         $records = [$headers];
 
@@ -204,7 +205,7 @@ class ResourceController extends Controller
             $records[] = array_map(fn ($column) => $this->exportValue($column, $row), $definition['columns']);
         }
 
-        $filename = Str::slug($definition['title']).'-'.now()->format('Ymd-His').'.'.$format;
+        $filename = Str::slug(Html::label($definition['title'])).'-'.now()->format('Ymd-His').'.'.$format;
 
         if ($format === 'csv') {
             return response()->streamDownload(function () use ($records) {
@@ -313,7 +314,7 @@ class ResourceController extends Controller
         Gate::authorize('viewAny', $definition['model']);
 
         $columns = $this->importableColumns($definition);
-        $filename = Str::slug($definition['title']).'-import-template.csv';
+        $filename = Str::slug(Html::label($definition['title'])).'-import-template.csv';
 
         return response()->streamDownload(function () use ($columns) {
             $out = fopen('php://output', 'w');
@@ -440,8 +441,8 @@ class ResourceController extends Controller
             'resourceKey' => $resource,
             'resource' => $definition['resource'],
             'definition' => $definition,
-            'title' => $definition['title'],
-            'singular' => $definition['singular'],
+            'title' => Html::label($definition['title']),
+            'singular' => Html::label($definition['singular']),
         ];
     }
 
@@ -452,7 +453,7 @@ class ResourceController extends Controller
     {
         $columns = array_map(fn ($column) => [
             'data' => $column['data'],
-            'title' => $column['title'],
+            'title' => Html::label($column['title']),
             'orderable' => $column['orderable'] ?? false,
             'className' => $column['className'] ?? '',
         ], $definition['columns']);
@@ -468,6 +469,7 @@ class ResourceController extends Controller
     protected function resolveFilters(array $definition): array
     {
         return array_map(function ($filter) {
+            $filter['label'] = Html::label($filter['label'] ?? '');
             $filter['options'] = is_callable($filter['options']) ? $filter['options']() : $filter['options'];
 
             return $filter;
@@ -480,6 +482,8 @@ class ResourceController extends Controller
     protected function resolveFields(array $definition, ?Model $record): array
     {
         return array_map(function ($field) use ($definition, $record) {
+            $field['label'] = Html::label($field['label'] ?? '');
+
             if (isset($field['options']) && is_callable($field['options'])) {
                 $field['options'] = ($field['options'])($definition);
             }
