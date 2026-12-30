@@ -8,11 +8,12 @@
 
     $user = auth()->user();
 
-    // Brand shown in the sidebar header: the active principal's application
-    // name (falling back to the default) and its logo.
-    $brandPrincipal = app()->bound('active_principal') ? app('active_principal') : null;
-    $appName = $brandPrincipal?->appname ?: __('ui.app.name');
-    $appLogo = $brandPrincipal?->logo ? Storage::disk('public')->url($brandPrincipal->logo) : null;
+    // Brand shown in the sidebar header: the application name and logo are
+    // sourced from the login settings (panel/branding) for the current locale.
+    $loginSetting = \App\Models\Setting::current();
+    $brandTranslation = $loginSetting->translation(app()->getLocale());
+    $appName = $brandTranslation->app_name ?: __('ui.app.name');
+    $appLogo = $loginSetting->logo ? Storage::disk('public')->url($loginSetting->logo) : null;
     $canGenerate = $user?->hasRole(Acl::SUPER_ADMIN_ROLE) || ($user?->checkPermissionTo('generate_crud') ?? false);
     $canBuildMenu = $user?->hasRole(Acl::SUPER_ADMIN_ROLE) || ($user?->checkPermissionTo('manage_menu') ?? false);
     $canReport = $user?->hasRole(Acl::SUPER_ADMIN_ROLE) || ($user?->checkPermissionTo('manage_report') ?? false);
