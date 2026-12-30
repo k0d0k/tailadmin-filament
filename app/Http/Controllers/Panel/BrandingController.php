@@ -33,7 +33,10 @@ class BrandingController extends Controller
 
         $data = $request->validate([
             'app_name' => ['nullable', 'string', 'max:255'],
+            'heading' => ['nullable', 'string', 'max:255'],
+            'subheading' => ['nullable', 'string', 'max:255'],
             'greeting' => ['nullable', 'string', 'max:255'],
+            'sub_greeting' => ['nullable', 'string', 'max:255'],
             'footer' => ['nullable', 'string', 'max:255'],
             'logo' => ['nullable', 'file', 'mimetypes:image/png,image/jpeg,image/gif,image/webp,image/svg+xml', 'max:2048'],
             'favicon' => ['nullable', 'file', 'mimetypes:image/png,image/x-icon,image/vnd.microsoft.icon,image/svg+xml,image/gif,image/webp', 'max:1024'],
@@ -41,7 +44,10 @@ class BrandingController extends Controller
         ]);
 
         $setting->app_name = $data['app_name'] ?: null;
+        $setting->heading = $data['heading'] ?: null;
+        $setting->subheading = $data['subheading'] ?: null;
         $setting->greeting = $data['greeting'] ?: null;
+        $setting->sub_greeting = $data['sub_greeting'] ?: null;
         $setting->footer = $data['footer'] ?: null;
 
         foreach (['logo', 'favicon', 'background'] as $field) {

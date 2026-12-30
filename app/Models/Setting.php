@@ -16,9 +16,12 @@ class Setting extends Model
      */
     protected $fillable = [
         'app_name',
+        'heading',
+        'subheading',
         'logo',
         'favicon',
         'greeting',
+        'sub_greeting',
         'footer',
         'background',
     ];

@@ -35,11 +35,41 @@
                 </div>
 
                 <div>
+                    <label for="heading" class="ta-label">{{ __('ui.branding.login_heading') }}</label>
+                    <input type="text" id="heading" name="heading" value="{{ old('heading', $setting->heading) }}"
+                           class="ta-input @error('heading') !border-error-500 @enderror">
+                    <p class="ta-help">{{ __('ui.branding.login_heading_hint') }}</p>
+                    @error('heading')
+                        <p class="ta-help !text-error-500">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="subheading" class="ta-label">{{ __('ui.branding.login_subheading') }}</label>
+                    <input type="text" id="subheading" name="subheading" value="{{ old('subheading', $setting->subheading) }}"
+                           class="ta-input @error('subheading') !border-error-500 @enderror">
+                    <p class="ta-help">{{ __('ui.branding.login_subheading_hint') }}</p>
+                    @error('subheading')
+                        <p class="ta-help !text-error-500">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
                     <label for="greeting" class="ta-label">{{ __('ui.branding.greeting') }}</label>
                     <input type="text" id="greeting" name="greeting" value="{{ old('greeting', $setting->greeting) }}"
                            class="ta-input @error('greeting') !border-error-500 @enderror">
                     <p class="ta-help">{{ __('ui.branding.greeting_hint') }}</p>
                     @error('greeting')
+                        <p class="ta-help !text-error-500">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="sub_greeting" class="ta-label">{{ __('ui.branding.sub_greeting') }}</label>
+                    <input type="text" id="sub_greeting" name="sub_greeting" value="{{ old('sub_greeting', $setting->sub_greeting) }}"
+                           class="ta-input @error('sub_greeting') !border-error-500 @enderror">
+                    <p class="ta-help">{{ __('ui.branding.sub_greeting_hint') }}</p>
+                    @error('sub_greeting')
                         <p class="ta-help !text-error-500">{{ $message }}</p>
                     @enderror
                 </div>

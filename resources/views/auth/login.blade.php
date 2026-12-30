@@ -7,7 +7,10 @@
     $defaultMode = config('panel.default_mode', 'system');
 
     $appName = $setting->app_name ?: __('ui.app.name');
+    $heading = $setting->heading ?: __('ui.login.heading');
+    $subheading = $setting->subheading ?: __('ui.login.subtitle');
     $greeting = $setting->greeting ?: __('ui.login.tagline');
+    $subGreeting = $setting->sub_greeting;
     $footer = $setting->footer;
     $favicon = $setting->favicon ? Storage::disk('public')->url($setting->favicon) : null;
     $logo = $setting->logo ? Storage::disk('public')->url($setting->logo) : null;
@@ -72,14 +75,19 @@
                     <span class="text-lg font-semibold text-white">{{ $appName }}</span>
                 </div>
 
-                <p class="relative max-w-sm text-2xl font-semibold leading-snug text-white sm:text-3xl">{{ $greeting }}</p>
+                <div class="relative">
+                    <p class="max-w-sm text-2xl font-semibold leading-snug text-white sm:text-3xl">{{ $greeting }}</p>
+                    @if ($subGreeting)
+                        <p class="mt-2 max-w-sm text-sm text-white/70">{{ $subGreeting }}</p>
+                    @endif
+                </div>
 
                 <span aria-hidden="true" class="relative block h-px"></span>
             </div>
 
             {{-- Form panel --}}
             <div class="flex flex-col justify-center p-8 sm:p-12">
-                <div class="mb-8 flex items-center gap-2.5 lg:hidden">
+                <div class="mb-8 flex items-center justify-center gap-2.5 lg:hidden">
                     @if ($logo)
                         <img src="{{ $logo }}" alt="{{ $appName }}" class="h-9 w-auto max-w-[160px] object-contain">
                     @else
@@ -90,8 +98,8 @@
                     <span class="text-lg font-semibold text-gray-800 dark:text-gray-100">{{ $appName }}</span>
                 </div>
 
-                <h1 class="text-2xl font-semibold tracking-tight text-gray-900 dark:text-white">{{ __('ui.login.heading') }}</h1>
-                <p class="mt-1.5 text-sm text-gray-500 dark:text-gray-400">{{ __('ui.login.subtitle') }}</p>
+                <h1 class="text-2xl font-semibold tracking-tight text-gray-900 dark:text-white">{{ $heading }}</h1>
+                <p class="mt-1.5 text-sm text-gray-500 dark:text-gray-400">{{ $subheading }}</p>
 
                 @if ($errors->any())
                     <div class="mt-6 flex items-start gap-2.5 rounded-xl border border-error-500/20 bg-error-50 px-4 py-3 text-sm text-error-600 dark:border-error-500/30 dark:bg-error-500/10 dark:text-error-500">
