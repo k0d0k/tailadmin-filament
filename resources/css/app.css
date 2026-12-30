@@ -60,18 +60,18 @@
 }
 
 [data-skin='baby-blue'] {
-    --skin-brand-25: #f5fbff;
-    --skin-brand-50: #f0f9ff;
-    --skin-brand-100: #e0f2fe;
-    --skin-brand-200: #bae6fd;
-    --skin-brand-300: #7dd3fc;
-    --skin-brand-400: #38bdf8;
-    --skin-brand-500: #0ea5e9;
-    --skin-brand-600: #0284c7;
-    --skin-brand-700: #0369a1;
-    --skin-brand-800: #075985;
-    --skin-brand-900: #0c4a6e;
-    --skin-brand-950: #082f49;
+    --skin-brand-25: #f5f8ff;
+    --skin-brand-50: #f8fafc;
+    --skin-brand-100: #e2e8f0;
+    --skin-brand-200: #cbd5e1;
+    --skin-brand-300: #94a3b8;
+    --skin-brand-400: #3b82f6;
+    --skin-brand-500: #2563eb;
+    --skin-brand-600: #1d4ed8;
+    --skin-brand-700: #1e40af;
+    --skin-brand-800: #1e3a8a;
+    --skin-brand-900: #172554;
+    --skin-brand-950: #0f172a;
 }
 
 [data-skin='teal'] {

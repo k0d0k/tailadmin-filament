@@ -32,11 +32,11 @@ return [
     */
 
     'skins' => [
-        'indigo' => ['label' => 'Indigo', 'color' => '#465fff'],
+        'indigo' => ['label' => 'Indigo & Cloud', 'color' => '#465fff'],
         'white' => ['label' => 'White', 'color' => '#334155'],
-        'hijau' => ['label' => 'Hijau', 'color' => '#0f9d58'],
-        'baby-blue' => ['label' => 'Baby Blue', 'color' => '#38bdf8'],
-        'teal' => ['label' => 'Teal', 'color' => '#14b8a6'],
+        'hijau' => ['label' => 'Emerald & Ivory', 'color' => '#10b981'],
+        'baby-blue' => ['label' => 'Modern Navy & Slate', 'color' => '#2563eb'],
+        'teal' => ['label' => 'Teal & Mist', 'color' => '#14b8a6'],
         'maroon' => ['label' => 'Merah Maroon', 'color' => '#9f1239'],
     ],
 
