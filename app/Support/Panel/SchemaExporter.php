@@ -15,14 +15,60 @@ use Illuminate\Support\Str;
 class SchemaExporter
 {
     /**
-     * Connections that can be inspected from the Tools page.
-     *
-     * @var array<string, string>
+     * Runtime connection that points at the active tenant database.
      */
-    public const CONNECTIONS = [
-        'central' => 'Central',
-        'tenant' => 'Tenant',
-    ];
+    public const TENANT_CONNECTION = 'tenant';
+
+    /**
+     * Connections exposed on the Tools page: the application default (the
+     * database configured in `.env`) first, then the runtime tenant connection.
+     *
+     * @return array<string, string>
+     */
+    public function connections(): array
+    {
+        $default = $this->defaultConnection();
+
+        $connections = [$default => $this->connectionLabel($default)];
+
+        if ($default !== self::TENANT_CONNECTION && array_key_exists(self::TENANT_CONNECTION, (array) config('database.connections', []))) {
+            $connections[self::TENANT_CONNECTION] = 'Tenant';
+        }
+
+        return $connections;
+    }
+
+    /**
+     * The connection configured in `.env` (`DB_CONNECTION`), falling back to
+     * `central` when it is not registered.
+     */
+    public function defaultConnection(): string
+    {
+        $default = (string) config('database.default');
+
+        return array_key_exists($default, (array) config('database.connections', [])) ? $default : 'central';
+    }
+
+    /**
+     * Human readable label for a connection, suffixed with its database name.
+     */
+    protected function connectionLabel(string $connection): string
+    {
+        $database = config("database.connections.{$connection}.database");
+
+        return filled($database)
+            ? Str::headline($connection).' — '.$this->databaseLabel((string) $database)
+            : Str::headline($connection);
+    }
+
+    /**
+     * Database name for the labels. SQLite paths are reduced to the file name so
+     * the filesystem layout is not leaked into the UI.
+     */
+    protected function databaseLabel(string $database): string
+    {
+        return strpbrk($database, '/\\') !== false ? basename($database) : $database;
+    }
 
     /**
      * Table names of the given connection, alphabetically sorted.
@@ -93,8 +139,10 @@ class SchemaExporter
             ->all();
 
         $class = Str::studly(Str::singular($table)).'TableSeeder';
-        $prefix = $connection === 'central' ? 'DB' : "DB::connection('tenant')";
         $literal = $this->phpString($table);
+        $accessor = $connection === $this->defaultConnection()
+            ? 'DB::table('.$literal.')'
+            : 'DB::connection('.$this->phpString($connection).')->table('.$literal.')';
 
         if ($records === []) {
             $body = "        // Tabel {$table} tidak memiliki data.";
@@ -108,7 +156,7 @@ class SchemaExporter
                     $rows .= '                '.$this->phpValue($record, 16).",\n";
                 }
 
-                $body .= "        {$prefix}::table({$literal})->insert([\n{$rows}        ]);\n\n";
+                $body .= "        {$accessor}->insert([\n{$rows}        ]);\n\n";
             }
 
             $body = rtrim($body);

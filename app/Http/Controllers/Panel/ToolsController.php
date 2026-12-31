@@ -23,8 +23,8 @@ class ToolsController extends Controller
         $this->authorizeTools();
 
         $exporter = app(SchemaExporter::class);
-        $connections = SchemaExporter::CONNECTIONS;
-        $connection = $this->resolveConnection($request);
+        $connections = $exporter->connections();
+        $connection = $this->resolveConnection($request, $connections);
 
         $tables = [];
 
@@ -46,7 +46,7 @@ class ToolsController extends Controller
         abort_unless(in_array($type, ['migration', 'seeder'], true), 404);
 
         $data = $request->validate([
-            'connection' => ['required', 'string', 'in:'.implode(',', array_keys(SchemaExporter::CONNECTIONS))],
+            'connection' => ['required', 'string'],
             'table' => ['required', 'string', 'max:255'],
         ]);
 
@@ -54,6 +54,7 @@ class ToolsController extends Controller
         $connection = $data['connection'];
         $table = $data['table'];
 
+        abort_unless(array_key_exists($connection, $exporter->connections()), 404);
         abort_unless(in_array($table, $this->availableTables($exporter, $connection), true), 404);
 
         if ($type === 'migration') {
@@ -85,11 +86,14 @@ class ToolsController extends Controller
         }
     }
 
-    protected function resolveConnection(Request $request): string
+    /**
+     * @param  array<string, string>  $connections
+     */
+    protected function resolveConnection(Request $request, array $connections): string
     {
-        $connection = (string) $request->input('connection', 'central');
+        $connection = (string) $request->input('connection');
 
-        return array_key_exists($connection, SchemaExporter::CONNECTIONS) ? $connection : 'central';
+        return array_key_exists($connection, $connections) ? $connection : (string) array_key_first($connections);
     }
 
     protected function authorizeTools(): void
