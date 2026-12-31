@@ -211,7 +211,7 @@
 
             const isTable = typeSelect.value === 'select_table';
             relationCell?.classList.toggle('hidden', !isTable);
-            optionsCell?.classList.toggle('hidden', typeSelect.value !== 'select');
+            optionsCell?.classList.toggle('hidden', isTable);
 
             if (!isTable) return;
 
