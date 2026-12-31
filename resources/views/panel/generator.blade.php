@@ -209,11 +209,11 @@
             const optionsCell = row.querySelector('[data-options-cell]');
             if (!typeSelect || !relationSelect || !displaySelect) return;
 
-            const isSelect = typeSelect.value === 'select';
-            relationCell?.classList.toggle('hidden', !isSelect);
-            optionsCell?.classList.toggle('hidden', isSelect && relationSelect.value !== '');
+            const isTable = typeSelect.value === 'select_table';
+            relationCell?.classList.toggle('hidden', !isTable);
+            optionsCell?.classList.toggle('hidden', typeSelect.value !== 'select');
 
-            if (!isSelect) return;
+            if (!isTable) return;
 
             const target = relationMap[relationSelect.value] || null;
             const current = displaySelect.value;

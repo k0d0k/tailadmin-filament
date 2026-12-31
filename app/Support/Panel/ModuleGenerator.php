@@ -58,7 +58,8 @@ class ModuleGenerator extends CrudGenerator
         'date' => 'Tanggal',
         'datetime' => 'Tanggal & Waktu',
         'time' => 'Waktu',
-        'select' => 'Dropdown',
+        'select' => 'Dropdown (String)',
+        'select_table' => 'Dropdown (Tabel)',
     ];
 
     /**
@@ -361,6 +362,10 @@ class ModuleGenerator extends CrudGenerator
 
                 $relation = $this->resolveRelation($name, $type, $field, $catalog);
 
+                if ($name !== '' && $type === 'select_table' && $relation === null) {
+                    throw new RuntimeException("Field [{$name}] bertipe Dropdown (Tabel) harus memilih tabel relasi dan field yang ditampilkan.");
+                }
+
                 return [
                     'name' => $name,
                     'label' => $this->normalizeLabel($field['label'] ?? null, $name),
@@ -426,7 +431,7 @@ class ModuleGenerator extends CrudGenerator
      */
     protected function resolveRelation(string $name, string $type, array $field, array $catalog): ?array
     {
-        if ($type !== 'select' || $name === '') {
+        if ($type !== 'select_table' || $name === '') {
             return null;
         }
 
@@ -656,6 +661,7 @@ class ModuleGenerator extends CrudGenerator
             'integer', 'decimal' => 'number',
             'boolean' => 'toggle',
             'datetime' => 'datetime-local',
+            'select_table' => 'select',
             default => $type,
         };
     }
@@ -683,7 +689,7 @@ class ModuleGenerator extends CrudGenerator
             default => 'string',
         };
 
-        if (in_array($field['type'], ['string', 'email', 'select'], true)) {
+        if (in_array($field['type'], ['string', 'email', 'select', 'select_table'], true)) {
             $rules[] = 'max:255';
         }
 
