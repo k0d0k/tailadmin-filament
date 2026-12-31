@@ -18,5 +18,7 @@ class DatabaseSeeder extends Seeder
             AdminUserSeeder::class,
         ]);
         $this->call(MenusTableSeeder::class);
+        $this->call(LevelTableSeeder::class);
+        $this->call(KelasTableSeeder::class);
     }
 }

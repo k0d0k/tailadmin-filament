@@ -1,23 +1,25 @@
 <?php
 
-namespace Modules\Rombel\Models;
+namespace Modules\Ruangan\Models;
 
 use App\Models\Concerns\HasAuthor;
 use App\Models\Concerns\HasSlug;
+use App\Models\Concerns\HasTenant;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class Rombel extends Model
+class Ruangan extends Model
 {
     use HasUuids, HasSlug, HasAuthor;
+    use HasTenant;
 
     /**
      * Database connection this module is bound to (central or tenant).
      */
-    protected $connection = 'central';
+    protected $connection = 'tenant';
 
-    protected $table = 'rombels';
+    protected $table = 'ruangans';
 
     /**
      * @var list<string>
@@ -26,14 +28,16 @@ class Rombel extends Model
         'slug',
         'created_by',
         'updated_by',
+        'tenant_id',
         'kelas_id',
-        'name',
+        'room_code',
+        'room_name',
     ];
 
     /**
      * Attribute the slug is generated from.
      */
-    protected string $slugFrom = 'name';
+    protected string $slugFrom = 'room_code';
 
     /**
      * Related record for the `kelas_id` column.

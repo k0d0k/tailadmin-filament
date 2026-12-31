@@ -17,15 +17,18 @@ class OrganizationSeeder extends Seeder
         $principal = Principal::firstOrCreate(
             ['code' => 'PRN-001'],
             [
-                'name' => 'PT Contoh Utama',
+                'name' => 'Yayasan Sekolah',
                 'email' => 'hello@example.com',
                 'is_active' => true,
             ],
         );
 
         foreach ([
-            'TNT-001' => 'Tenant Jakarta',
-            'TNT-002' => 'Tenant Surabaya',
+            'TNT-001' => 'Unit TK',
+            'TNT-002' => 'Unit SD',
+            'TNT-003' => 'Unit SMP',
+            'TNT-002' => 'Unit SMA',
+
         ] as $code => $name) {
             Tenant::firstOrCreate(
                 ['principal_id' => $principal->id, 'code' => $code],
