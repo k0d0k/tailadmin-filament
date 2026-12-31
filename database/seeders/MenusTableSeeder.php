@@ -343,6 +343,28 @@ class MenusTableSeeder extends Seeder
     'updated_at' => '2026-12-31 02:44:34',
     'slug' => 'ruangans',
   ),
+  15 => 
+  array (
+    'id' => 24,
+    'parent_id' => 11,
+    'title' => '{"ar": "إعدادات تسجيل الدخول", "en": "Login Settings", "id": "Pengaturan Login"}',
+    'key' => 'branding',
+    'type' => 'link',
+    'label' => 'Pengaturan Login',
+    'icon' => 'paint-brush',
+    'url' => NULL,
+    'route_name' => 'panel.branding',
+    'resource' => NULL,
+    'module_key' => NULL,
+    'permission' => NULL,
+    'sort' => 3,
+    'is_active' => 1,
+    'is_visible' => 1,
+    'target_blank' => 0,
+    'created_at' => '2026-12-31 02:44:34',
+    'updated_at' => '2026-12-31 02:44:34',
+    'slug' => 'branding',
+  ),
 );
 
         // parent_id is a self referencing foreign key, so roots must be written

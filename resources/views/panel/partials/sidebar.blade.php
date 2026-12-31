@@ -94,13 +94,6 @@
             'url' => route('panel.generator'),
             'active' => request()->routeIs('panel.generator'),
         ];
-
-        $systemLinks[] = [
-            'title' => __('ui.tools.title'),
-            'icon' => 'computer-desktop',
-            'url' => route('panel.tools'),
-            'active' => request()->routeIs('panel.tools'),
-        ];
     }
 
     if ($canBranding) {
