@@ -57,6 +57,10 @@ class KelasResource extends PanelResource
                     'label' => ['id' => 'Jenjang', 'en' => 'Level', 'ar' => 'مستوى'],
                     'type' => 'select',
                     'options' => fn () => self::levelOptions(),
+                    // Daftar kelas yang sudah ada per jenjang; ditampilkan saat
+                    // jenjang dipilih pada form (lihat panel/form.blade.php).
+                    'related' => fn () => self::kelasByLevel(),
+                    'related_label' => ['id' => 'Kelas yang sudah ada', 'en' => 'Existing classes', 'ar' => 'الفصول الموجودة'],
                     'rules' => ['required', 'exists:levels,id'], // Sesuaikan nama tabel jika bukan 'levels'
                     'update_rules' => [],
                     'col' => 'half',
@@ -87,6 +91,21 @@ class KelasResource extends PanelResource
         return Level::query()
             ->get()
             ->mapWithKeys(fn (Level $level) => [$level->id => Html::label($level->name)])
+            ->all();
+    }
+
+    /**
+     * Existing classes grouped by level id, so the form can list every class
+     * that already belongs to the selected level.
+     *
+     * @return array<string, array<int, string>>
+     */
+    protected static function kelasByLevel(): array
+    {
+        return Kelas::query()
+            ->get()
+            ->groupBy('level_id')
+            ->map(fn ($items) => $items->map(fn (Kelas $kelas) => Html::label($kelas->name))->all())
             ->all();
     }
 }

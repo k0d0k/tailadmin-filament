@@ -507,6 +507,14 @@ class ResourceController extends Controller
                 $field['options'] = ($field['options'])($definition);
             }
 
+            if (isset($field['related']) && is_callable($field['related'])) {
+                $field['related'] = ($field['related'])($definition);
+            }
+
+            if (isset($field['related_label'])) {
+                $field['related_label'] = Html::label($field['related_label']);
+            }
+
             $value = $record ? data_get($record, $field['name']) : old($field['name']);
 
             if ($field['translatable'] ?? false) {

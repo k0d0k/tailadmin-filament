@@ -101,6 +101,13 @@
                                     @endforeach
                                 </select>
 
+                                @if (! empty($field['related']))
+                                    <div data-related-list
+                                         data-related-label="{{ $field['related_label'] ?? '' }}"
+                                         class="mt-2 hidden rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-white/5"></div>
+                                    <script type="application/json" data-related-map>@json($field['related'])</script>
+                                @endif
+
                             @elseif ($field['type'] === 'multiselect')
                                 @php($selected = array_map('strval', (array) ($field['value'] ?? [])))
                                 <div class="max-h-64 overflow-y-auto rounded-lg border border-gray-200 p-3 dark:border-gray-700">
@@ -179,6 +186,53 @@
 
 @push('scripts')
 <script>
+    document.querySelectorAll('script[data-related-map]').forEach((node) => {
+        const wrapper = node.parentElement;
+        const select = wrapper?.querySelector('select');
+        const target = wrapper?.querySelector('[data-related-list]');
+
+        if (!select || !target) {
+            return;
+        }
+
+        let map = {};
+        try {
+            map = JSON.parse(node.textContent || '{}') || {};
+        } catch (error) {
+            map = {};
+        }
+
+        const render = () => {
+            const items = map[select.value] || [];
+            target.innerHTML = '';
+
+            if (!select.value || !items.length) {
+                target.classList.add('hidden');
+                return;
+            }
+
+            if (target.dataset.relatedLabel) {
+                const heading = document.createElement('p');
+                heading.className = 'mb-1.5 text-xs font-semibold text-gray-500 dark:text-gray-400';
+                heading.textContent = target.dataset.relatedLabel;
+                target.appendChild(heading);
+            }
+
+            const list = document.createElement('ul');
+            list.className = 'list-disc space-y-0.5 pl-4 text-sm text-gray-600 dark:text-gray-300';
+            items.forEach((item) => {
+                const entry = document.createElement('li');
+                entry.textContent = item;
+                list.appendChild(entry);
+            });
+            target.appendChild(list);
+            target.classList.remove('hidden');
+        };
+
+        select.addEventListener('change', render);
+        render();
+    });
+
     document.querySelectorAll('[data-image-input]').forEach((input) => {
         input.addEventListener('change', () => {
             const preview = input.closest('div')?.querySelector('[data-image-preview]');
