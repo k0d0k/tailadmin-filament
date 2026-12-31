@@ -33,7 +33,7 @@ class RuanganResource extends PanelResource
             'columns' => [
                 ['data' => 'kelas_id', 'title' => ['id' => 'Kelas', 'en' => 'Class', 'ar' => 'فصل'], 'orderable' => true, 'value' => fn ($r) => Html::text(Html::value($r->kelas?->name) ?: (string) $r->kelas_id)],
                 ['data' => 'room_code', 'title' => ['id' => 'Kode Ruangan', 'en' => 'Room Code', 'ar' => 'رمز الغرفة'], 'orderable' => true, 'value' => fn ($r) => Html::text((string) $r->room_code)],
-                ['data' => 'room_name', 'title' => ['id' => 'Nama Ruangan', 'en' => 'Room Name', 'ar' => 'اسم الغرفة'], 'orderable' => true, 'value' => fn ($r) => Html::text((string) $r->room_name)],
+                ['data' => 'room_name', 'title' => ['id' => 'Nama Ruangan', 'en' => 'Room Name', 'ar' => 'اسم الغرفة'], 'orderable' => true, 'value' => fn ($r) => Html::text(Html::label($r->room_name))],
             ],
             'search' => ['slug', 'room_code', 'room_name'],
             'filters' => [
@@ -77,6 +77,7 @@ class RuanganResource extends PanelResource
                     'name' => 'room_name',
                     'label' => ['id' => 'Nama Ruangan', 'en' => 'Room Name', 'ar' => 'اسم الغرفة'],
                     'type' => 'text',
+                    'translatable' => true,
                     'rules' => ['required', 'string', 'max:255'],
                     'update_rules' => [],
                     'col' => 'half',

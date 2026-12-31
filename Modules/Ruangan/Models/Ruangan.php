@@ -36,6 +36,13 @@ class Ruangan extends Model
     ];
 
     /**
+     * @var array<string, string>
+     */
+    protected $casts = [
+        'room_name' => 'array',
+    ];
+
+    /**
      * Attribute the slug is generated from.
      */
     protected string $slugFrom = 'room_code';

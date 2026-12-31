@@ -14,7 +14,7 @@ return new class extends Migration
             $table->string('slug')->unique();
             $table->string('kelas_id');
             $table->string('room_code');
-            $table->string('room_name');
+            $table->json('room_name');
             $table->timestamps();
             $table->unsignedBigInteger('created_by')->nullable()->index();
             $table->unsignedBigInteger('updated_by')->nullable()->index();
