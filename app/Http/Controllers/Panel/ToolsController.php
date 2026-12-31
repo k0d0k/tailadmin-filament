@@ -26,16 +26,10 @@ class ToolsController extends Controller
         $connections = $exporter->connections();
         $connection = $this->resolveConnection($request, $connections);
 
-        $tables = [];
-
-        foreach (array_keys($connections) as $key) {
-            $tables[$key] = $this->availableTables($exporter, $key);
-        }
-
         return view('panel.tools', [
             'connections' => $connections,
             'connection' => $connection,
-            'tables' => $tables,
+            'tables' => $this->availableTables($exporter, $connection),
         ]);
     }
 
