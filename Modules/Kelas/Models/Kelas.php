@@ -2,19 +2,21 @@
 
 namespace Modules\Kelas\Models;
 
+use App\Models\Concerns\HasAuthor;
 use App\Models\Concerns\HasSlug;
-use App\Models\Concerns\HasTenant;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
+use Modules\Level\Models\Level; // Sesuaikan namespace model Level
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Kelas extends Model
 {
-    use HasSlug;
-    use HasTenant;
+    use HasUuids, HasSlug, HasAuthor;
 
     /**
      * Database connection this module is bound to (central or tenant).
      */
-    protected $connection = 'tenant';
+    protected $connection = 'central';
 
     protected $table = 'kelas';
 
@@ -23,12 +25,19 @@ class Kelas extends Model
      */
     protected $fillable = [
         'slug',
-        'tenant_id',
-        'kelas_name',
+        'created_by',
+        'updated_by',
+        'level_id',
+        'name',
     ];
 
     /**
      * Attribute the slug is generated from.
      */
-    protected string $slugFrom = 'kelas_name';
+    protected string $slugFrom = 'name';
+
+    public function level(): BelongsTo
+    {
+        return $this->belongsTo(Level::class, 'level_id');
+    }
 }

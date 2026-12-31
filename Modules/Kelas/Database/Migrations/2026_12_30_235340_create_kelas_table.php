@@ -9,11 +9,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('kelas', function (Blueprint $table): void {
-            $table->id();
-            $table->unsignedBigInteger('tenant_id')->nullable()->index();
+            $table->uuid('id')->primary();
             $table->string('slug')->unique();
-            $table->string('kelas_name');
+            $table->string('level_id');
+            $table->string('name');
             $table->timestamps();
+            $table->unsignedBigInteger('created_by')->nullable()->index();
+            $table->unsignedBigInteger('updated_by')->nullable()->index();
         });
     }
 

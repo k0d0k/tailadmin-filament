@@ -1,29 +1,30 @@
 <?php
 
-namespace Modules\Rombel\Models;
+namespace Modules\Level\Models;
 
+use App\Models\Concerns\HasAuthor;
 use App\Models\Concerns\HasSlug;
-use App\Models\Concerns\HasTenant;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
-class Rombel extends Model
+class Level extends Model
 {
-    use HasSlug;
-    use HasTenant;
+    use HasUuids, HasSlug, HasAuthor;
 
     /**
      * Database connection this module is bound to (central or tenant).
      */
-    protected $connection = 'tenant';
+    protected $connection = 'central';
 
-    protected $table = 'rombels';
+    protected $table = 'levels';
 
     /**
      * @var list<string>
      */
     protected $fillable = [
         'slug',
-        'tenant_id',
+        'created_by',
+        'updated_by',
         'name',
     ];
 

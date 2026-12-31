@@ -8,7 +8,7 @@ use Illuminate\Support\ServiceProvider;
  * ServiceProvider modul Kelas (Modular Native).
  *
  * Modul hasil CRUD Generator ini mendaftarkan migrasi pusatnya sendiri.
- * Migrasi modul ini berada di Database/Migrations/Tenant dan dijalankan saat provisi tenant.
+ * Migrasi pusat modul ini dimuat otomatis oleh provider.
  */
 class KelasServiceProvider extends ServiceProvider
 {
@@ -19,6 +19,6 @@ class KelasServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        //
+        $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
     }
 }

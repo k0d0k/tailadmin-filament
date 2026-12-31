@@ -8,17 +8,18 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('rombels', function (Blueprint $table): void {
-            $table->id();
-            $table->unsignedBigInteger('tenant_id')->nullable()->index();
+        Schema::create('levels', function (Blueprint $table): void {
+            $table->uuid('id')->primary();
             $table->string('slug')->unique();
             $table->string('name');
             $table->timestamps();
+            $table->unsignedBigInteger('created_by')->nullable()->index();
+            $table->unsignedBigInteger('updated_by')->nullable()->index();
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('rombels');
+        Schema::dropIfExists('levels');
     }
 };
