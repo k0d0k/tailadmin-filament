@@ -385,6 +385,22 @@ table.ta-table thead th.dt-ordering-desc::after {
     @apply pb-5;
 }
 
+/* The row that wraps the table must span the full width. DataTables' own
+   stylesheet (which normally sets this) is not bundled, so our generic
+   flex rules above would otherwise shrink the cell to the content width. */
+.dt-container .dt-layout-row.dt-layout-table {
+    @apply block;
+}
+
+.dt-container .dt-layout-row.dt-layout-table .dt-layout-cell {
+    @apply block w-full;
+}
+
+/* Auto-width table: let it fill the row so the columns use the whole card. */
+.dt-container table.ta-table {
+    @apply w-full;
+}
+
 /* ==========================================================================
    Sidebar positioning (direction aware)
    The drawer is hidden off-canvas on small screens and pinned on desktop.
