@@ -132,7 +132,7 @@
                 <div data-relation-cell class="hidden sm:col-span-2 lg:col-span-3">
                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div>
-                            <label class="ta-label">{{ __('ui.generator.relation_table') }}</label>
+                            <label class="ta-label">{{ __('ui.generator.relation_table') }}ssssss</label>
                             <select name="fields[__IDX__][relation]" data-relation-select class="ta-select">
                                 <option value="">{{ __('ui.generator.relation_none') }}</option>
                                 @foreach ($relations as $relationKey => $relation)
