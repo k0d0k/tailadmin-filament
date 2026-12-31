@@ -29,14 +29,16 @@ class RuanganResource extends PanelResource
             'icon' => 'gauge',
             'description' => '',
             'database' => 'tenant',
-            'query' => fn (): Builder => Ruangan::query()->with(['kelas']),
+            'query' => fn (): Builder => Ruangan::query()->with(['kelas', 'level']),
             'columns' => [
+                ['data' => 'level_id', 'title' => ['id' => 'Jenjang', 'en' => 'Level', 'ar' => 'مستوى'], 'orderable' => true, 'value' => fn ($r) => Html::text(Html::label($r->level?->name) ?: (string) $r->level_id)],
                 ['data' => 'kelas_id', 'title' => ['id' => 'Kelas', 'en' => 'Class', 'ar' => 'فصل'], 'orderable' => true, 'value' => fn ($r) => Html::text(Html::value($r->kelas?->name) ?: (string) $r->kelas_id)],
                 ['data' => 'room_code', 'title' => ['id' => 'Kode Ruangan', 'en' => 'Room Code', 'ar' => 'رمز الغرفة'], 'orderable' => true, 'value' => fn ($r) => Html::text((string) $r->room_code)],
                 ['data' => 'room_name', 'title' => ['id' => 'Nama Ruangan', 'en' => 'Room Name', 'ar' => 'اسم الغرفة'], 'orderable' => true, 'value' => fn ($r) => Html::text(Html::label($r->room_name))],
             ],
             'search' => ['slug', 'room_code', 'room_name'],
             'filters' => [
+                ['name' => 'level_id', 'label' => ['id' => 'Jenjang', 'en' => 'Level', 'ar' => 'مستوى'], 'type' => 'select', 'options' => fn () => self::levelOptions()],
                 ['name' => 'kelas_id', 'label' => ['id' => 'Kelas', 'en' => 'Class', 'ar' => 'فصل'], 'type' => 'select', 'options' => fn () => self::kelasOptions()],
             ],
             'fields' => [
