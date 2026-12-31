@@ -12,8 +12,7 @@ class KelasSeeder extends Seeder
      */
     public function run(): void
     {
-        DB::table('kelas')->insert(
-            array (
+        $rows = array (
   0 => 
   array (
     'id' => '01a2c962-ca89-70b8-8dbe-9c7b54e806a4',
@@ -47,7 +46,14 @@ class KelasSeeder extends Seeder
     'created_by' => 3,
     'updated_by' => 3,
   ),
-)
-        );
+);
+
+        // Match by primary key so re-seeding stays idempotent.
+        foreach ($rows as $row) {
+            $id = $row['id'];
+            unset($row['id']);
+
+            DB::table('kelas')->updateOrInsert(['id' => $id], $row);
+        }
     }
 }

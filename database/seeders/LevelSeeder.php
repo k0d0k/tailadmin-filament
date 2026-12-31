@@ -12,8 +12,7 @@ class LevelSeeder extends Seeder
      */
     public function run(): void
     {
-        DB::table('levels')->insert(
-            array (
+        $rows = array (
   0 => 
   array (
     'id' => '01a2c95a-cb48-7887-ac13-a4d3788eb731',
@@ -54,7 +53,14 @@ class LevelSeeder extends Seeder
     'created_by' => 3,
     'updated_by' => 3,
   ),
-)
-        );
+);
+
+        // Match by primary key so re-seeding stays idempotent.
+        foreach ($rows as $row) {
+            $id = $row['id'];
+            unset($row['id']);
+
+            DB::table('levels')->updateOrInsert(['id' => $id], $row);
+        }
     }
 }

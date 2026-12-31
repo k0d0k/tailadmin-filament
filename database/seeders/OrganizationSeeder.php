@@ -27,8 +27,7 @@ class OrganizationSeeder extends Seeder
             'TNT-001' => 'Unit TK',
             'TNT-002' => 'Unit SD',
             'TNT-003' => 'Unit SMP',
-            'TNT-002' => 'Unit SMA',
-
+            'TNT-004' => 'Unit SMA',
         ] as $code => $name) {
             Tenant::firstOrCreate(
                 ['principal_id' => $principal->id, 'code' => $code],

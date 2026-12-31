@@ -13,12 +13,11 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             RolePermissionSeeder::class,
-            MenuSeeder::class,
+            MenusTableSeeder::class,
             OrganizationSeeder::class,
             AdminUserSeeder::class,
+            LevelSeeder::class,
+            KelasSeeder::class,
         ]);
-        $this->call(MenusTableSeeder::class);
-        $this->call(LevelTableSeeder::class);
-        $this->call(KelasTableSeeder::class);
     }
 }

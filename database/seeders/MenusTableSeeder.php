@@ -12,8 +12,7 @@ class MenusTableSeeder extends Seeder
      */
     public function run(): void
     {
-        DB::table('menus')->insert(
-            array (
+        $rows = array (
   0 => 
   array (
     'id' => 10,
@@ -344,7 +343,19 @@ class MenusTableSeeder extends Seeder
     'updated_at' => '2026-12-31 02:44:34',
     'slug' => 'ruangans',
   ),
-)
-        );
+);
+
+        // parent_id is a self referencing foreign key, so roots must be written
+        // before their children. `key` and `slug` are unique, so every row is
+        // matched by its primary key to keep re-seeding idempotent (no duplicate
+        // entry / foreign key errors).
+        usort($rows, static fn (array $a, array $b): int => ($a['parent_id'] === null ? 0 : 1) <=> ($b['parent_id'] === null ? 0 : 1));
+
+        foreach ($rows as $row) {
+            $id = $row['id'];
+            unset($row['id']);
+
+            DB::table('menus')->updateOrInsert(['id' => $id], $row);
+        }
     }
 }
