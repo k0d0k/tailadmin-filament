@@ -5,7 +5,7 @@ namespace Modules\%MODEL%\Models;
 use App\Models\Concerns\HasAuthor;
 use App\Models\Concerns\HasSlug;%TENANT_IMPORT%
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Model;%RELATION_IMPORTS%
 
 class %MODEL% extends Model
 {
@@ -31,5 +31,5 @@ class %MODEL% extends Model
     /**
      * Attribute the slug is generated from.
      */
-    protected string $slugFrom = '%SLUG_SOURCE%';
+    protected string $slugFrom = '%SLUG_SOURCE%';%RELATION_METHODS%
 }

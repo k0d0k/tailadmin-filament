@@ -27,7 +27,7 @@ class %MODEL%Resource extends PanelResource
             'icon' => '%ICON%',
             'description' => '%DESCRIPTION%',
             'database' => '%DATABASE%',
-            'query' => fn (): Builder => %MODEL%::query(),
+            'query' => fn (): Builder => %MODEL%::query()%EAGER%,
             'columns' => [
 %COLUMNS%
             ],

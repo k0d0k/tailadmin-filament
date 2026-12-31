@@ -62,6 +62,59 @@ class ModuleGenerator extends CrudGenerator
     ];
 
     /**
+     * Catalog of resources a generated dropdown can relate to. Each entry
+     * exposes the target model, its table, its key type and the columns that
+     * can be used as the displayed option label. Shared by the generator form
+     * (to render the pickers) and the generator itself (to resolve a field).
+     *
+     * @return array<string, array{label: string, model: string, table: string, key: string, fields: array<int, array{value: string, label: string}>}>
+     */
+    public static function relationCatalog(): array
+    {
+        static $catalog = null;
+
+        if ($catalog !== null) {
+            return $catalog;
+        }
+
+        $catalog = [];
+
+        foreach (ResourceRegistry::all() as $key => $definition) {
+            $model = $definition['model'] ?? null;
+
+            if (! is_string($model) || ! class_exists($model)) {
+                continue;
+            }
+
+            $instance = new $model();
+            $fields = [];
+
+            foreach ($definition['columns'] ?? [] as $column) {
+                $data = $column['data'] ?? null;
+
+                if (! is_string($data) || $data === '' || $data === 'actions' || str_contains($data, '.')) {
+                    continue;
+                }
+
+                $fields[] = [
+                    'value' => $data,
+                    'label' => Html::label($column['title'] ?? $data),
+                ];
+            }
+
+            $catalog[$key] = [
+                'label' => Html::label($definition['title'] ?? $key),
+                'model' => $model,
+                'table' => $instance->getTable(),
+                'key' => $instance->getIncrementing() ? 'int' : 'string',
+                'fields' => $fields,
+            ];
+        }
+
+        return $catalog;
+    }
+
+    /**
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
      */
@@ -91,6 +144,11 @@ class ModuleGenerator extends CrudGenerator
         if ($this->formFields($fields) === []) {
             throw new RuntimeException('Pilih minimal satu field untuk tampil di form.');
         }
+
+        $relations = $this->relations($fields);
+        $eager = $relations === []
+            ? ''
+            : '->with(['.collect($relations)->map(fn (array $relation): string => $this->quote($relation['name']))->implode(', ').'])';
 
         $modulePath = $this->moduleRoot()."/{$model}";
 
@@ -135,6 +193,8 @@ class ModuleGenerator extends CrudGenerator
             'FILLABLE' => $fillable,
             'CASTS' => $this->casts($fields),
             'SLUG_SOURCE' => $this->slugSource($fields),
+            'RELATION_IMPORTS' => $relations === [] ? '' : "\nuse Illuminate\\Database\\Eloquent\\Relations\\BelongsTo;",
+            'RELATION_METHODS' => $this->relationMethods($relations),
             'TENANT_IMPORT' => $isTenant ? "\nuse App\\Models\\Concerns\\HasTenant;" : '',
             'TENANT_TRAIT' => $isTenant ? "\n    use HasTenant;" : '',
         ]));
@@ -164,6 +224,7 @@ class ModuleGenerator extends CrudGenerator
             'GROUP' => addslashes($group ?? 'Modul'),
             'ICON' => addslashes($icon),
             'DESCRIPTION' => addslashes($description),
+            'EAGER' => $eager,
             'COLUMNS' => $this->panelColumns($fields),
             'SEARCH' => $this->searchList($fields),
             'FILTERS' => $this->panelFilters($fields),
@@ -290,19 +351,24 @@ class ModuleGenerator extends CrudGenerator
     protected function normalizeFields(array $fields): array
     {
         $reserved = ['id', 'slug', 'tenant_id', 'created_by', 'updated_by', 'created_at', 'updated_at', 'deleted_at'];
+        $catalog = self::relationCatalog();
 
         return collect($fields)
-            ->map(function (array $field): array {
+            ->map(function (array $field) use ($catalog): array {
                 $name = Str::snake(trim((string) ($field['name'] ?? '')));
                 $type = (string) ($field['type'] ?? 'string');
+                $type = array_key_exists($type, self::FIELD_TYPES) ? $type : 'string';
+
+                $relation = $this->resolveRelation($name, $type, $field, $catalog);
 
                 return [
                     'name' => $name,
                     'label' => $this->normalizeLabel($field['label'] ?? null, $name),
-                    'type' => array_key_exists($type, self::FIELD_TYPES) ? $type : 'string',
+                    'type' => $type,
                     'nullable' => (bool) ($field['nullable'] ?? false),
                     'default' => filled($field['default'] ?? null) ? (string) $field['default'] : null,
-                    'options' => $this->parseOptions($field['options'] ?? null),
+                    'options' => $relation !== null ? [] : $this->parseOptions($field['options'] ?? null),
+                    'relation' => $relation,
                     'in_form' => (bool) ($field['in_form'] ?? true),
                     'in_table' => (bool) ($field['in_table'] ?? true),
                 ];
@@ -348,6 +414,97 @@ class ModuleGenerator extends CrudGenerator
         }
 
         return $normalized;
+    }
+
+    /**
+     * Resolve a dropdown field into a relation definition when it references a
+     * catalogued resource. Returns null for static dropdowns.
+     *
+     * @param  array<string, mixed>  $field
+     * @param  array<string, array{label: string, model: string, table: string, key: string, fields: array<int, array{value: string, label: string}>}>  $catalog
+     * @return array{name: string, model: string, table: string, key: string, display: string}|null
+     */
+    protected function resolveRelation(string $name, string $type, array $field, array $catalog): ?array
+    {
+        if ($type !== 'select' || $name === '') {
+            return null;
+        }
+
+        $key = trim((string) ($field['relation'] ?? ''));
+
+        if ($key === '' || ! isset($catalog[$key])) {
+            return null;
+        }
+
+        $target = $catalog[$key];
+        $values = collect($target['fields'])->pluck('value');
+        $display = trim((string) ($field['display_field'] ?? ''));
+
+        if ($display === '' || ! $values->contains($display)) {
+            $display = (string) ($values->first() ?? 'id');
+        }
+
+        $relationName = Str::camel(Str::endsWith($name, '_id') ? Str::beforeLast($name, '_id') : $name);
+
+        return [
+            'name' => $relationName !== '' ? $relationName : 'relation',
+            'model' => $target['model'],
+            'table' => $target['table'],
+            'key' => $target['key'],
+            'display' => $display,
+        ];
+    }
+
+    /**
+     * Relation metadata for every relational field, used to eager load the
+     * relation and to generate the belongsTo methods on the model.
+     *
+     * @param  array<int, array<string, mixed>>  $fields
+     * @return array<int, array{name: string, model: string, column: string}>
+     */
+    protected function relations(array $fields): array
+    {
+        return collect($fields)
+            ->filter(fn (array $field): bool => ! empty($field['relation']))
+            ->map(fn (array $field): array => [
+                'name' => $field['relation']['name'],
+                'model' => $field['relation']['model'],
+                'column' => $field['name'],
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * belongsTo method bodies appended to the generated model.
+     *
+     * @param  array<int, array{name: string, model: string, column: string}>  $relations
+     */
+    protected function relationMethods(array $relations): string
+    {
+        return collect($relations)
+            ->map(function (array $relation): string {
+                $target = '\\'.ltrim($relation['model'], '\\');
+
+                return "\n\n    /**\n     * Related record for the `{$relation['column']}` column.\n     */\n"
+                    ."    public function {$relation['name']}(): BelongsTo\n    {\n"
+                    ."        return \$this->belongsTo({$target}::class, '{$relation['column']}');\n    }";
+            })
+            ->implode('');
+    }
+
+    /**
+     * PHP expression that builds the option map of a relational dropdown,
+     * resolving the displayed column through the translatable value helper.
+     *
+     * @param  array{name: string, model: string, table: string, key: string, display: string}  $relation
+     */
+    protected function relationOptions(array $relation): string
+    {
+        $model = '\\'.ltrim($relation['model'], '\\');
+        $display = $relation['display'];
+
+        return "fn () => {$model}::query()->get()->mapWithKeys(fn (\$record) => [\$record->id => \\App\\Support\\Panel\\Html::value(\$record->{$display})])->all()";
     }
 
     /**
@@ -405,6 +562,13 @@ class ModuleGenerator extends CrudGenerator
     {
         $name = $field['name'];
 
+        if (! empty($field['relation'])) {
+            $relation = $field['relation']['name'];
+            $display = $field['relation']['display'];
+
+            return "Html::text(Html::value(\$r->{$relation}?->{$display}) ?: (string) \$r->{$name})";
+        }
+
         return match ($field['type']) {
             'boolean' => "Html::boolean((bool) \$r->{$name})",
             'select' => "Html::badge(\$r->{$name})",
@@ -438,6 +602,7 @@ class ModuleGenerator extends CrudGenerator
             ->map(function (array $field): ?string {
                 $options = match (true) {
                     $field['type'] === 'boolean' => "['1' => 'Ya', '0' => 'Tidak']",
+                    ! empty($field['relation']) => $this->relationOptions($field['relation']),
                     $field['type'] === 'select' && $field['options'] !== [] => $this->phpArray($field['options']),
                     default => null,
                 };
@@ -461,9 +626,14 @@ class ModuleGenerator extends CrudGenerator
         return collect($this->formFields($fields))
             ->map(function (array $field): string {
                 $type = $this->panelFieldType($field['type']);
-                $options = $type === 'select' && $field['options'] !== []
-                    ? ", 'options' => ".$this->phpArray($field['options'])
-                    : '';
+                $options = '';
+
+                if ($type === 'select' && ! empty($field['relation'])) {
+                    $options = ", 'options' => ".$this->relationOptions($field['relation']);
+                } elseif ($type === 'select' && $field['options'] !== []) {
+                    $options = ", 'options' => ".$this->phpArray($field['options']);
+                }
+
                 $rules = collect($this->fieldRules($field))
                     ->map(fn (string $rule): string => $this->quote($rule))
                     ->implode(', ');

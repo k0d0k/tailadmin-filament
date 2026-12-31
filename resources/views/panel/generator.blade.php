@@ -95,6 +95,7 @@
             </div>
 
             <div class="space-y-4 p-5" data-fields data-existing="{{ json_encode($oldFields) }}"></div>
+            <script type="application/json" data-relation-map>@json($relations)</script>
         </div>
 
         <div class="flex items-center justify-end gap-3">
@@ -128,7 +129,26 @@
                         <input type="text" name="fields[__IDX__][label][ar]" class="ta-input" placeholder="{{ __('ui.generator.label_ar') }}">
                     </div>
                 </div>
-                <div>
+                <div data-relation-cell class="hidden sm:col-span-2 lg:col-span-3">
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <div>
+                            <label class="ta-label">{{ __('ui.generator.relation_table') }}</label>
+                            <select name="fields[__IDX__][relation]" data-relation-select class="ta-select">
+                                <option value="">{{ __('ui.generator.relation_none') }}</option>
+                                @foreach ($relations as $relationKey => $relation)
+                                    <option value="{{ $relationKey }}">{{ $relation['label'] }}</option>
+                                @endforeach
+                            </select>
+                            <p class="ta-help">{{ __('ui.generator.relation_hint') }}</p>
+                        </div>
+                        <div>
+                            <label class="ta-label">{{ __('ui.generator.display_field') }}</label>
+                            <select name="fields[__IDX__][display_field]" data-display-select class="ta-select" disabled></select>
+                            <p class="ta-help">{{ __('ui.generator.display_field_hint') }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div data-options-cell>
                     <label class="ta-label">{{ __('ui.generator.dropdown_options') }}</label>
                     <input type="text" name="fields[__IDX__][options]" class="ta-input" placeholder="draft, published">
                 </div>
@@ -177,6 +197,45 @@
 
         let counter = 0;
 
+        const relationMapEl = document.querySelector('[data-relation-map]');
+        let relationMap = {};
+        try { relationMap = JSON.parse(relationMapEl?.textContent || '{}') || {}; } catch (error) { relationMap = {}; }
+
+        const syncRelation = (row) => {
+            const typeSelect = row.querySelector('select[name$="[type]"]');
+            const relationSelect = row.querySelector('[data-relation-select]');
+            const displaySelect = row.querySelector('[data-display-select]');
+            const relationCell = row.querySelector('[data-relation-cell]');
+            const optionsCell = row.querySelector('[data-options-cell]');
+            if (!typeSelect || !relationSelect || !displaySelect) return;
+
+            const isSelect = typeSelect.value === 'select';
+            relationCell?.classList.toggle('hidden', !isSelect);
+            optionsCell?.classList.toggle('hidden', isSelect && relationSelect.value !== '');
+
+            if (!isSelect) return;
+
+            const target = relationMap[relationSelect.value] || null;
+            const current = displaySelect.value;
+            displaySelect.innerHTML = '';
+
+            if (target && Array.isArray(target.fields)) {
+                target.fields.forEach((field) => {
+                    const option = document.createElement('option');
+                    option.value = field.value;
+                    option.textContent = field.label;
+                    displaySelect.appendChild(option);
+                });
+            }
+
+            displaySelect.disabled = !target;
+
+            if (current && target) {
+                displaySelect.value = current;
+                if (displaySelect.selectedIndex === -1) displaySelect.selectedIndex = 0;
+            }
+        };
+
         const addRow = (data = {}) => {
             const holder = document.createElement('div');
             holder.innerHTML = template.innerHTML.replaceAll('__IDX__', String(counter++)).trim();
@@ -195,9 +254,23 @@
             if (data.default) row.querySelector('[name$="[default]"]').value = data.default;
 
             if (data.type) {
-                const select = row.querySelector('select');
+                const select = row.querySelector('select[name$="[type]"]');
                 if (select) select.value = data.type;
             }
+
+            const relationSelect = row.querySelector('[data-relation-select]');
+            const displaySelect = row.querySelector('[data-display-select]');
+            const relationValue = data.relation && typeof data.relation === 'object' ? data.relation.name : data.relation;
+
+            if (relationValue && relationSelect) relationSelect.value = relationValue;
+            syncRelation(row);
+            if (data.display_field && displaySelect) {
+                displaySelect.value = data.display_field;
+                if (displaySelect.selectedIndex === -1) displaySelect.selectedIndex = 0;
+            }
+
+            row.querySelector('select[name$="[type]"]')?.addEventListener('change', () => syncRelation(row));
+            relationSelect?.addEventListener('change', () => syncRelation(row));
 
             row.querySelectorAll('input[type="checkbox"]').forEach((box) => {
                 const key = box.name.match(/\[(\w+)\]$/)?.[1];

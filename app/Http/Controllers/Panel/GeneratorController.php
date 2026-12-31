@@ -24,6 +24,7 @@ class GeneratorController extends Controller
         return view('panel.generator', [
             'fieldTypes' => ModuleGenerator::FIELD_TYPES,
             'databases' => ModuleGenerator::DATABASES,
+            'relations' => ModuleGenerator::relationCatalog(),
             'icons' => array_combine(IconLibrary::keys(), IconLibrary::keys()),
             'iconMap' => IconLibrary::map(),
         ]);
@@ -48,6 +49,8 @@ class GeneratorController extends Controller
             'fields.*.label.en' => ['nullable', 'string', 'max:255'],
             'fields.*.label.ar' => ['nullable', 'string', 'max:255'],
             'fields.*.options' => ['nullable', 'string', 'max:1000'],
+            'fields.*.relation' => ['nullable', 'string', 'max:100'],
+            'fields.*.display_field' => ['nullable', 'string', 'max:100'],
             'fields.*.default' => ['nullable', 'string', 'max:255'],
             'fields.*.nullable' => ['boolean'],
             'fields.*.in_form' => ['boolean'],
