@@ -336,6 +336,30 @@ function buildExportUrl(base, table, format) {
         (params.toString() ? separator + params.toString() : '');
 }
 
+/**
+ * Cascading filters: hide the options of a dependent filter that do not belong
+ * to the value selected on its parent filter (e.g. classes filtered by level).
+ */
+function applyFilterCascade() {
+    document.querySelectorAll('[data-filter][data-depends-on]').forEach((select) => {
+        const parent = document.querySelector(`[data-filter="${select.dataset.dependsOn}"]`);
+
+        if (!parent) {
+            return;
+        }
+
+        Array.from(select.querySelectorAll('option[data-parent]')).forEach((option) => {
+            const matches = parent.value === '' || option.dataset.parent === parent.value;
+            option.hidden = !matches;
+            option.disabled = !matches;
+        });
+
+        if (select.selectedOptions[0]?.disabled) {
+            select.value = '';
+        }
+    });
+}
+
 function initDataTables() {
     const dtLang = CONFIG.datatable ?? {};
 
@@ -406,6 +430,7 @@ function initDataTables() {
 
     document.querySelectorAll('[data-filter]').forEach((el) => {
         el.addEventListener('change', () => {
+            applyFilterCascade();
             document.querySelectorAll('[data-datatable]').forEach((t) => t._dtInstance?.ajax.reload());
         });
     });
@@ -415,9 +440,12 @@ function initDataTables() {
             document.querySelectorAll('[data-filter]').forEach((el) => {
                 el.value = '';
             });
+            applyFilterCascade();
             document.querySelectorAll('[data-datatable]').forEach((t) => t._dtInstance?.ajax.reload());
         });
     });
+
+    applyFilterCascade();
 }
 
 /* --------------------------------------------------------------------------

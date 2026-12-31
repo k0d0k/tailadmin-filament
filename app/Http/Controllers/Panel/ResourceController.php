@@ -487,9 +487,13 @@ class ResourceController extends Controller
      */
     protected function resolveFilters(array $definition): array
     {
-        return array_map(function ($filter) {
+        return array_map(function ($filter) use ($definition) {
             $filter['label'] = Html::label($filter['label'] ?? '');
             $filter['options'] = is_callable($filter['options']) ? $filter['options']() : $filter['options'];
+
+            if (isset($filter['option_parents']) && is_callable($filter['option_parents'])) {
+                $filter['option_parents'] = ($filter['option_parents'])($definition);
+            }
 
             return $filter;
         }, $definition['filters'] ?? []);

@@ -42,10 +42,13 @@
                 @foreach ($filters as $filter)
                     <div class="w-full sm:w-48">
                         <label class="ta-label !mb-1 !text-xs">{{ $filter['label'] }}</label>
-                        <select data-filter="{{ $filter['name'] }}" class="ta-select !py-2">
+                        <select data-filter="{{ $filter['name'] }}"
+                                @if (! empty($filter['depends_on'])) data-depends-on="{{ $filter['depends_on'] }}" @endif
+                                class="ta-select !py-2">
                             <option value="">{{ __('ui.actions.all') }}</option>
                             @foreach ($filter['options'] as $value => $label)
-                                <option value="{{ $value }}">{{ $label }}</option>
+                                <option value="{{ $value }}"
+                                        @if (! empty($filter['option_parents'])) data-parent="{{ $filter['option_parents'][$value] ?? '' }}" @endif>{{ $label }}</option>
                             @endforeach
                         </select>
                     </div>

@@ -39,7 +39,7 @@ class RuanganResource extends PanelResource
             'search' => ['slug', 'room_code', 'room_name'],
             'filters' => [
                 ['name' => 'level_id', 'label' => ['id' => 'Jenjang', 'en' => 'Level', 'ar' => 'مستوى'], 'type' => 'select', 'options' => fn () => self::levelOptions()],
-                ['name' => 'kelas_id', 'label' => ['id' => 'Kelas', 'en' => 'Class', 'ar' => 'فصل'], 'type' => 'select', 'options' => fn () => self::kelasOptions()],
+                ['name' => 'kelas_id', 'label' => ['id' => 'Kelas', 'en' => 'Class', 'ar' => 'فصل'], 'type' => 'select', 'options' => fn () => self::kelasOptions(), 'option_parents' => fn () => self::kelasLevelMap(), 'depends_on' => 'level_id'],
             ],
             'fields' => [
                 [
