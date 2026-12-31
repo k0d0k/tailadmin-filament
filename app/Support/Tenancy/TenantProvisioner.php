@@ -118,7 +118,7 @@ class TenantProvisioner
         $user = User::firstOrCreate(
             ['email' => $email],
             [
-                'name' => (string) config('tenancy.admin.name', 'Tenant Admin'),
+                'name' => (string) config('tenancy.admin.name', 'Unit Admin'),
                 'password' => Hash::make((string) ($password ?? config('tenancy.admin.password'))),
                 'email_verified_at' => now(),
                 'principal_id' => $tenant->principal_id,
@@ -126,7 +126,7 @@ class TenantProvisioner
             ],
         );
 
-        $role = (string) config('tenancy.admin.role', 'tenant_admin');
+        $role = (string) config('tenancy.admin.role', 'unit_admin');
 
         if (Role::query()->where('name', $role)->exists()) {
             $user->syncRoles([$role]);

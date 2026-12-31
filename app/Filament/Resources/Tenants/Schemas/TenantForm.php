@@ -14,8 +14,8 @@ class TenantForm
     {
         return $schema
             ->components([
-                Section::make('Tenant')
-                    ->description('Tenant selalu berada di bawah satu principal.')
+                Section::make('Unit')
+                    ->description('Unit selalu berada di bawah satu principal.')
                     ->schema([
                         Select::make('principal_id')
                             ->label('Principal')

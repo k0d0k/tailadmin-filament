@@ -42,7 +42,7 @@ class UserForm
                     ->columns(2),
 
                 Section::make('Organisasi')
-                    ->description('Hubungkan user ke principal dan/atau tenant.')
+                    ->description('Hubungkan user ke principal dan/atau unit.')
                     ->schema([
                         Select::make('principal_id')
                             ->label('Principal')
@@ -53,7 +53,7 @@ class UserForm
                             ->afterStateUpdated(fn (Set $set) => $set('tenant_id', null)),
 
                         Select::make('tenant_id')
-                            ->label('Tenant')
+                            ->label('Unit')
                             ->options(fn (Get $get): array => Tenant::query()
                                 ->when(
                                     filled($get('principal_id')),

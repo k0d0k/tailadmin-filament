@@ -40,7 +40,7 @@ class ModuleGenerator extends CrudGenerator
      */
     public const DATABASES = [
         'central' => 'Central',
-        'tenant' => 'Tenant',
+        'tenant' => 'Unit',
     ];
 
     /**

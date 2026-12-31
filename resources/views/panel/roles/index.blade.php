@@ -31,6 +31,7 @@
                             <th class="text-center">{{ __('ui.datatable.number') }}</th>
                             <th class="text-start">{{ __('ui.roles.name') }}</th>
                             <th class="text-start">{{ __('ui.roles.scope') }}</th>
+                            <th class="text-start">{{ __('ui.roles.unit_scope') }}</th>
                             <th class="text-start">{{ __('ui.roles.description') }}</th>
                             <th class="text-center">{{ __('ui.roles.users') }}</th>
                             <th class="text-center">{{ __('ui.roles.access') }}</th>
@@ -49,6 +50,9 @@
                                     <span class="{{ $role->scope === \App\Models\Role::SCOPE_TENANT ? 'ta-badge-warning' : 'ta-badge-brand' }}">
                                         {{ $role->scopeLabel() }}
                                     </span>
+                                </td>
+                                <td>
+                                    <span class="ta-badge-muted">{{ $role->unitScopeLabel() }}</span>
                                 </td>
                                 <td>{!! \App\Support\Panel\Html::text($role->description) !!}</td>
                                 <td class="text-center">{!! \App\Support\Panel\Html::count($role->users_count) !!}</td>
@@ -81,7 +85,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="py-8 text-center text-sm text-gray-400">{{ __('ui.roles.empty') }}</td>
+                                <td colspan="8" class="py-8 text-center text-sm text-gray-400">{{ __('ui.roles.empty') }}</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -121,6 +125,15 @@
                     <select name="scope" class="ta-select">
                         @foreach ($scopeOptions as $value => $label)
                             <option value="{{ $value }}" @selected(old('scope') === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div>
+                    <label class="ta-label">{{ __('ui.roles.unit_scope') }} <span class="text-error-500">*</span></label>
+                    <select name="unit_scope" class="ta-select">
+                        @foreach ($unitScopeOptions as $value => $label)
+                            <option value="{{ $value }}" @selected(old('unit_scope', \App\Models\Role::UNIT_SCOPE_ALL) === $value)>{{ $label }}</option>
                         @endforeach
                     </select>
                 </div>

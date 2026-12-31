@@ -20,11 +20,11 @@ class TenantResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingStorefront;
 
-    protected static ?string $navigationLabel = 'Tenant';
+    protected static ?string $navigationLabel = 'Unit';
 
-    protected static ?string $modelLabel = 'Tenant';
+    protected static ?string $modelLabel = 'Unit';
 
-    protected static ?string $pluralModelLabel = 'Tenant';
+    protected static ?string $pluralModelLabel = 'Unit';
 
     protected static ?int $navigationSort = 6;
 

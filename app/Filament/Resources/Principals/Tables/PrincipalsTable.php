@@ -30,7 +30,7 @@ class PrincipalsTable
                     ->searchable(),
 
                 TextColumn::make('tenants_count')
-                    ->label('Tenant')
+                    ->label('Unit')
                     ->counts('tenants')
                     ->badge(),
 

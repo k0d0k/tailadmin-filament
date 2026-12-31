@@ -39,6 +39,15 @@
                     </select>
                 </div>
 
+                <div>
+                    <label class="ta-label">{{ __('ui.roles.unit_scope') }} <span class="text-error-500">*</span></label>
+                    <select name="unit_scope" class="ta-select">
+                        @foreach ($unitScopeOptions as $value => $label)
+                            <option value="{{ $value }}" @selected(old('unit_scope', $role->unit_scope ?: \App\Models\Role::UNIT_SCOPE_ALL) === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
                 <div class="md:col-span-2">
                     <label class="ta-label">{{ __('ui.roles.description') }}</label>
                     <textarea name="description" rows="2" class="ta-input">{{ old('description', $role->description) }}</textarea>

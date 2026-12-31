@@ -14,6 +14,10 @@ class Role extends SpatieRole
     public const SCOPE_CENTRAL = 'central';
     public const SCOPE_TENANT = 'tenant';
 
+    public const UNIT_SCOPE_ALL = 'all';
+    public const UNIT_SCOPE_OWN = 'own';
+    public const UNIT_SCOPE_SELF = 'self';
+
     /**
      * @var list<string>
      */
@@ -22,6 +26,7 @@ class Role extends SpatieRole
         'guard_name',
         'label',
         'scope',
+        'unit_scope',
         'description',
         'slug',
     ];
@@ -33,6 +38,7 @@ class Role extends SpatieRole
     {
         return [
             'scope' => 'string',
+            'unit_scope' => 'string',
         ];
     }
 
@@ -65,11 +71,19 @@ class Role extends SpatieRole
     }
 
     /**
-     * Localised scope label (Central / Tenant).
+     * Localised scope label (Central / Unit).
      */
     public function scopeLabel(): string
     {
         return __('ui.roles.scopes.'.($this->getAttribute('scope') ?: self::SCOPE_CENTRAL));
+    }
+
+    /**
+     * Localised unit visibility label (All / Own / Self).
+     */
+    public function unitScopeLabel(): string
+    {
+        return __('ui.roles.unit_scopes.'.($this->getAttribute('unit_scope') ?: self::UNIT_SCOPE_ALL));
     }
 
     /**
@@ -82,6 +96,20 @@ class Role extends SpatieRole
         return [
             self::SCOPE_CENTRAL => __('ui.roles.scopes.central'),
             self::SCOPE_TENANT => __('ui.roles.scopes.tenant'),
+        ];
+    }
+
+    /**
+     * Unit visibility options offered by the Role & Access screen.
+     *
+     * @return array<string, string>
+     */
+    public static function unitScopeOptions(): array
+    {
+        return [
+            self::UNIT_SCOPE_ALL => __('ui.roles.unit_scopes.all'),
+            self::UNIT_SCOPE_OWN => __('ui.roles.unit_scopes.own'),
+            self::UNIT_SCOPE_SELF => __('ui.roles.unit_scopes.self'),
         ];
     }
 }

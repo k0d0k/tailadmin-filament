@@ -51,8 +51,8 @@ return [
     */
 
     'admin' => [
-        'role' => 'tenant_admin',
-        'name' => 'Tenant Admin',
+        'role' => 'unit_admin',
+        'name' => 'Unit Admin',
         'email' => 'admin@{tenant}.local',
         'password' => env('TENANCY_ADMIN_PASSWORD', 'password'),
     ],

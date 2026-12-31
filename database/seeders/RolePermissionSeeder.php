@@ -13,11 +13,12 @@ use Spatie\Permission\PermissionRegistrar;
  * Seeds the RBAC baseline: one permission per action for every built-in
  * module and the application roles.
  *
- * - `super_admin` bypasses every check and is granted all permissions.
- * - `operator` co-administers the central database.
- * - `principal` administers the tenants and users belonging to its principal.
- * - tenant roles (`tenant_admin`, `manajemen`, ...) operate inside a tenant.
- * - `user` is a plain end user without access to the admin menus.
+ * - `super_admin` and `operator` co-administer the central database.
+ * - The remaining roles are provisioned for every unit and carry a unit
+ *   visibility scope (`all`, `own` or `self`).
+ * - Only the full access roles (`super_admin`, `operator`, `admin_principal`
+ *   and `unit_admin`) are granted every permission out of the box. Every other
+ *   role starts empty and is configured from the Role & Access screen.
  */
 class RolePermissionSeeder extends Seeder
 {
@@ -53,70 +54,32 @@ class RolePermissionSeeder extends Seeder
             Permission::findOrCreate($permission, 'web');
         }
 
-        $superAdmin = Role::findOrCreate(Acl::SUPER_ADMIN_ROLE, 'web');
-        $superAdmin->syncPermissions(Permission::all());
+        // Provision every role with its scope, unit visibility and label.
+        $fullAccess = Roles::fullAccess();
 
-        // Operator: co-administrator of the central database.
-        $operator = Role::findOrCreate(Roles::OPERATOR, 'web');
-        $operator->syncPermissions(Permission::all());
+        foreach (Roles::definitions() as $name => $meta) {
+            $role = Role::findOrCreate($name, 'web');
 
-        $principal = Role::findOrCreate('principal', 'web');
-        $principal->syncPermissions($this->permissionNames([
-            'principal' => ['view_any', 'view', 'update'],
-            'tenant' => Acl::ACTIONS,
-            'user' => Acl::ACTIONS,
-            'role' => ['view_any', 'view'],
-            'menu' => ['view_any', 'view'],
-            'audit' => ['view_any', 'view'],
-        ]));
+            $role->forceFill([
+                'label' => $meta['label'],
+                'scope' => $meta['scope'],
+                'unit_scope' => $meta['unit_scope'],
+            ])->save();
 
-        // Tenant administrator manages the users belonging to its tenant.
-        $tenantAdmin = Role::findOrCreate(Roles::TENANT_ADMIN, 'web');
-        $tenantAdmin->syncPermissions($this->permissionNames([
-            'user' => Acl::ACTIONS,
-            'role' => ['view_any', 'view'],
-            'audit' => ['view_any', 'view'],
-        ]));
-
-        // Remaining tenant roles are provisioned for every tenant.
-        foreach ([
-            Roles::MANAJEMEN,
-            Roles::KEPALA_SEKOLAH,
-            Roles::GURU,
-            Roles::PETUGAS_PIKET,
-            Roles::ASRAMA,
-            Roles::KEAMANAN,
-            Roles::ORANG_TUA,
-            Roles::SISWA,
-        ] as $role) {
-            Role::findOrCreate($role, 'web');
+            $role->syncPermissions(in_array($name, $fullAccess, true) ? Permission::all() : []);
         }
 
-        // Plain end user: no admin menu access at all.
-        Role::findOrCreate('user', 'web');
+        // Plain end user fallback: no admin menu access at all.
+        $user = Role::findOrCreate(Roles::USER, 'web');
+        $user->forceFill([
+            'label' => 'User',
+            'scope' => 'tenant',
+            'unit_scope' => 'self',
+        ])->save();
 
         // Drop roles from the previous baseline that are no longer used.
-        Role::query()->whereIn('name', ['tenant'])->delete();
+        Role::query()->whereIn('name', ['tenant_admin', 'tenant', 'asrama'])->delete();
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
-    }
-
-    /**
-     * Expand a `resource => actions` matrix into permission names.
-     *
-     * @param  array<string, array<int, string>>  $matrix
-     * @return array<int, string>
-     */
-    protected function permissionNames(array $matrix): array
-    {
-        $names = [];
-
-        foreach ($matrix as $resource => $actions) {
-            foreach ($actions as $action) {
-                $names[] = Acl::name($action, $resource);
-            }
-        }
-
-        return $names;
     }
 }

@@ -20,7 +20,7 @@ class DashboardController extends Controller
         $stats = collect([
             ['key' => 'users', 'label' => 'User', 'value' => User::count(), 'icon' => 'users', 'route' => 'users', 'tone' => 'brand', 'model' => User::class],
             ['key' => 'principals', 'label' => 'Principal', 'value' => Principal::count(), 'icon' => 'building-office-2', 'route' => 'principals', 'tone' => 'success', 'model' => Principal::class],
-            ['key' => 'tenants', 'label' => 'Tenant', 'value' => Tenant::count(), 'icon' => 'building-storefront', 'route' => 'tenants', 'tone' => 'warning', 'model' => Tenant::class],
+            ['key' => 'tenants', 'label' => 'Unit', 'value' => Tenant::count(), 'icon' => 'building-storefront', 'route' => 'tenants', 'tone' => 'warning', 'model' => Tenant::class],
             ['key' => 'roles', 'label' => 'Role', 'value' => Role::count(), 'icon' => 'shield-check', 'route' => 'roles', 'tone' => 'brand', 'model' => Role::class],
             ['key' => 'permissions', 'label' => 'Permission', 'value' => Permission::count(), 'icon' => 'key', 'route' => 'permissions', 'tone' => 'success', 'model' => Permission::class],
             ['key' => 'menus', 'label' => 'Menu', 'value' => Menu::count(), 'icon' => 'bars-3', 'route' => 'menus', 'tone' => 'warning', 'model' => Menu::class],

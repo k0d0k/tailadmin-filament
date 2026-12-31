@@ -33,6 +33,7 @@ class RoleController extends Controller
         return view('panel.roles.index', [
             'roles' => $roles,
             'scopeOptions' => Role::scopeOptions(),
+            'unitScopeOptions' => Role::unitScopeOptions(),
         ]);
     }
 
@@ -44,6 +45,7 @@ class RoleController extends Controller
             'name' => ['required', 'string', 'max:255', 'regex:/^[a-z][a-z0-9_]*$/', 'unique:roles,name'],
             'label' => ['nullable', 'string', 'max:255'],
             'scope' => ['required', 'in:central,tenant'],
+            'unit_scope' => ['required', 'in:all,own,self'],
             'description' => ['nullable', 'string', 'max:255'],
         ]);
 
@@ -52,6 +54,7 @@ class RoleController extends Controller
             'guard_name' => 'web',
             'label' => $data['label'] ?? null,
             'scope' => $data['scope'],
+            'unit_scope' => $data['unit_scope'],
             'description' => $data['description'] ?? null,
         ]);
 
@@ -67,6 +70,7 @@ class RoleController extends Controller
         return view('panel.roles.form', [
             'role' => $role,
             'scopeOptions' => Role::scopeOptions(),
+            'unitScopeOptions' => Role::unitScopeOptions(),
         ]);
     }
 
@@ -78,6 +82,7 @@ class RoleController extends Controller
             'name' => ['required', 'string', 'max:255', 'regex:/^[a-z][a-z0-9_]*$/', 'unique:roles,name,'.$role->getKey()],
             'label' => ['nullable', 'string', 'max:255'],
             'scope' => ['required', 'in:central,tenant'],
+            'unit_scope' => ['required', 'in:all,own,self'],
             'description' => ['nullable', 'string', 'max:255'],
         ]);
 
@@ -85,6 +90,7 @@ class RoleController extends Controller
             'name' => $data['name'],
             'label' => $data['label'] ?? null,
             'scope' => $data['scope'],
+            'unit_scope' => $data['unit_scope'],
             'description' => $data['description'] ?? null,
         ]);
 

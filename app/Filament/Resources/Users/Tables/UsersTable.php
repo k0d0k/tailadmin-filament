@@ -38,7 +38,7 @@ class UsersTable
                     ->placeholder('-'),
 
                 TextColumn::make('tenant.name')
-                    ->label('Tenant')
+                    ->label('Unit')
                     ->searchable()
                     ->sortable()
                     ->placeholder('-'),

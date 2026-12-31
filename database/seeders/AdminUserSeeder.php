@@ -44,15 +44,15 @@ class AdminUserSeeder extends Seeder
         $this->account(
             'principal@example.com',
             'Principal Admin',
-            ['principal'],
+            [Roles::PRINCIPAL],
             $principal?->id,
             null,
         );
 
         $this->account(
             'tenant@example.com',
-            'Tenant Admin',
-            [Roles::TENANT_ADMIN],
+            'Unit Admin',
+            [Roles::UNIT_ADMIN],
             $principal?->id,
             $tenant?->id,
         );
@@ -60,7 +60,7 @@ class AdminUserSeeder extends Seeder
         $this->account(
             'user@example.com',
             'User Biasa',
-            ['user'],
+            [Roles::USER],
             $principal?->id,
             $tenant?->id,
         );
