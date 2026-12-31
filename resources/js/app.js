@@ -525,7 +525,8 @@ function initIconPickers() {
 
         let icons = {};
         try {
-            icons = JSON.parse(picker.querySelector('[data-icon-map]')?.textContent ?? '{}');
+            const map = picker.querySelector('[data-icon-map]') ?? document.querySelector('[data-icon-map]');
+            icons = JSON.parse(map?.textContent ?? '{}');
         } catch (error) {
             icons = {};
         }
@@ -646,7 +647,8 @@ function initMenuBuilder() {
 
             let icons = {};
             try {
-                icons = JSON.parse(picker.querySelector('[data-icon-map]')?.textContent ?? '{}');
+                const map = picker.querySelector('[data-icon-map]') ?? document.querySelector('[data-icon-map]');
+                icons = JSON.parse(map?.textContent ?? '{}');
             } catch (error) {
                 icons = {};
             }

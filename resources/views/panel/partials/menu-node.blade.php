@@ -1,8 +1,8 @@
 @php
     /**
      * Renders one node of the nested menu tree, recursively. Expects:
-     * $node, $iconMapJson, $icons, $permissions, $panelResources, $types,
-     * $modules and $locales.
+     * $node, $icons, $permissions, $panelResources, $types, $modules and
+     * $locales. The icon preview map is rendered once on the builder page.
      */
     $locales = $locales ?? ['id', 'en', 'ar'];
     $types = $types ?? [];
@@ -31,7 +31,6 @@
                     <option value="{{ $value }}" @selected(\App\Support\Panel\IconLibrary::normalize($node['icon']) === $value)>{{ $label }}</option>
                 @endforeach
             </select>
-            <script type="application/json" data-icon-map>{!! $iconMapJson !!}</script>
         </div>
 
         <input type="text" data-field="title.{{ $primaryLocale }}" value="{{ $titles[$primaryLocale] ?? '' }}"
@@ -147,7 +146,6 @@
         @foreach ($node['children'] as $child)
             @include('panel.partials.menu-node', [
                 'node' => $child,
-                'iconMapJson' => $iconMapJson,
                 'icons' => $icons,
                 'permissions' => $permissions,
                 'panelResources' => $panelResources,

@@ -6,7 +6,6 @@
 @php($iconMapJson = json_encode($iconMap))
 
 @php($partialData = [
-    'iconMapJson' => $iconMapJson,
     'icons' => $icons,
     'permissions' => $permissions,
     'panelResources' => $panelResources,
@@ -16,6 +15,8 @@
 ])
 
 @section('content')
+    <script type="application/json" data-icon-map>{!! $iconMapJson !!}</script>
+
     <style>
         .ta-node-dragging { opacity: .5; }
         .ta-drop-before { box-shadow: inset 0 3px 0 0 var(--color-brand-500, #465fff); }
