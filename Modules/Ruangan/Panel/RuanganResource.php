@@ -5,6 +5,8 @@ namespace Modules\Ruangan\Panel;
 use App\Panel\PanelResource;
 use App\Support\Panel\Html;
 use Illuminate\Database\Eloquent\Builder;
+use Modules\Kelas\Models\Kelas;
+use Modules\Level\Models\Level;
 use Modules\Ruangan\Models\Ruangan;
 
 /**
@@ -35,14 +37,101 @@ class RuanganResource extends PanelResource
             ],
             'search' => ['slug', 'room_code', 'room_name'],
             'filters' => [
-                ['name' => 'kelas_id', 'label' => ['id' => 'Kelas', 'en' => 'Class', 'ar' => 'فصل'], 'type' => 'select', 'options' => fn () => \Modules\Kelas\Models\Kelas::query()->get()->mapWithKeys(fn ($record) => [$record->id => \App\Support\Panel\Html::value($record->name)])->all()],
+                ['name' => 'kelas_id', 'label' => ['id' => 'Kelas', 'en' => 'Class', 'ar' => 'فصل'], 'type' => 'select', 'options' => fn () => self::kelasOptions()],
             ],
             'fields' => [
-                ['name' => 'kelas_id', 'label' => ['id' => 'Kelas', 'en' => 'Class', 'ar' => 'فصل'], 'type' => 'select', 'options' => fn () => \Modules\Kelas\Models\Kelas::query()->get()->mapWithKeys(fn ($record) => [$record->id => \App\Support\Panel\Html::value($record->name)])->all(), 'rules' => ['required', 'string', 'max:255'], 'update_rules' => [], 'col' => 'half', 'help' => null],
-                ['name' => 'room_code', 'label' => ['id' => 'Kode Ruangan', 'en' => 'Room Code', 'ar' => 'رمز الغرفة'], 'type' => 'text', 'rules' => ['required', 'string', 'max:255'], 'update_rules' => [], 'col' => 'half', 'help' => null],
-                ['name' => 'room_name', 'label' => ['id' => 'Nama Ruangan', 'en' => 'Room Name', 'ar' => 'اسم الغرفة'], 'type' => 'text', 'rules' => ['required', 'string', 'max:255'], 'update_rules' => [], 'col' => 'half', 'help' => null],
+                [
+                    'name' => 'level_id',
+                    'label' => ['id' => 'Jenjang', 'en' => 'Level', 'ar' => 'مستوى'],
+                    'type' => 'select',
+                    'options' => fn () => self::levelOptions(),
+                    'rules' => ['required', 'exists:levels,id'],
+                    'update_rules' => [],
+                    'col' => 'half',
+                    'help' => null,
+                ],
+                [
+                    'name' => 'kelas_id',
+                    'label' => ['id' => 'Kelas', 'en' => 'Class', 'ar' => 'فصل'],
+                    'type' => 'select',
+                    // Hanya kelas pada jenjang terpilih yang ditampilkan (lihat panel/form.blade.php).
+                    'options' => fn () => self::kelasOptions(),
+                    'option_parents' => fn () => self::kelasLevelMap(),
+                    'depends_on' => 'level_id',
+                    'rules' => ['required', 'string', 'max:255'],
+                    'update_rules' => [],
+                    'col' => 'half',
+                    'help' => null,
+                ],
+                [
+                    'name' => 'room_code',
+                    'label' => ['id' => 'Kode Ruangan', 'en' => 'Room Code', 'ar' => 'رمز الغرفة'],
+                    'type' => 'text',
+                    // Kode harus unik; saat duplikat, validasi gagal dan kode terakhir ditampilkan sebagai bantuan.
+                    'rules' => ['required', 'string', 'max:255', 'unique:tenant.ruangans,room_code'],
+                    'update_rules' => ['required', 'string', 'max:255', 'unique:tenant.ruangans,room_code,{id}'],
+                    'col' => 'half',
+                    'help' => fn () => Html::label(['id' => 'Kode terakhir', 'en' => 'Last code', 'ar' => 'آخر رمز']).': '.(self::lastRoomCode() ?? '—'),
+                ],
+                [
+                    'name' => 'room_name',
+                    'label' => ['id' => 'Nama Ruangan', 'en' => 'Room Name', 'ar' => 'اسم الغرفة'],
+                    'type' => 'text',
+                    'rules' => ['required', 'string', 'max:255'],
+                    'update_rules' => [],
+                    'col' => 'half',
+                    'help' => null,
+                ],
             ],
             'default_sort' => ['kelas_id', 'asc'],
         ];
+    }
+
+    /**
+     * Level options keyed by id, resolved against the active locale.
+     *
+     * @return array<string, string>
+     */
+    protected static function levelOptions(): array
+    {
+        return Level::query()
+            ->get()
+            ->mapWithKeys(fn (Level $level) => [$level->id => Html::label($level->name)])
+            ->all();
+    }
+
+    /**
+     * Class options keyed by id, resolved against the active locale.
+     *
+     * @return array<string, string>
+     */
+    protected static function kelasOptions(): array
+    {
+        return Kelas::query()
+            ->get()
+            ->mapWithKeys(fn (Kelas $kelas) => [$kelas->id => Html::label($kelas->name)])
+            ->all();
+    }
+
+    /**
+     * Map every class id to its level id so the form can filter the class
+     * options by the selected level.
+     *
+     * @return array<string, string>
+     */
+    protected static function kelasLevelMap(): array
+    {
+        return Kelas::query()
+            ->get()
+            ->mapWithKeys(fn (Kelas $kelas) => [$kelas->id => (string) $kelas->level_id])
+            ->all();
+    }
+
+    /**
+     * The most recently created room code, shown as a hint on the form.
+     */
+    protected static function lastRoomCode(): ?string
+    {
+        return Ruangan::query()->latest()->value('room_code');
     }
 }

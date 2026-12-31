@@ -511,8 +511,16 @@ class ResourceController extends Controller
                 $field['related'] = ($field['related'])($definition);
             }
 
+            if (isset($field['option_parents']) && is_callable($field['option_parents'])) {
+                $field['option_parents'] = ($field['option_parents'])($definition);
+            }
+
             if (isset($field['related_label'])) {
                 $field['related_label'] = Html::label($field['related_label']);
+            }
+
+            if (isset($field['help']) && is_callable($field['help'])) {
+                $field['help'] = ($field['help'])($definition);
             }
 
             $value = $record ? data_get($record, $field['name']) : old($field['name']);

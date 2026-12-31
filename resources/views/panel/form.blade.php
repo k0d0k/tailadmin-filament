@@ -94,10 +94,13 @@
                                 </label>
 
                             @elseif ($field['type'] === 'select')
-                                <select id="field-{{ $field['name'] }}" name="{{ $field['name'] }}" class="ta-select">
+                                <select id="field-{{ $field['name'] }}" name="{{ $field['name'] }}" class="ta-select"
+                                        @if (! empty($field['depends_on'])) data-depends-on="{{ $field['depends_on'] }}" @endif>
                                     <option value="">{{ __('ui.actions.choose') }}</option>
                                     @foreach ($field['options'] as $value => $label)
-                                        <option value="{{ $value }}" @selected((string) $field['value'] === (string) $value)>{{ $label }}</option>
+                                        <option value="{{ $value }}"
+                                                @if (! empty($field['option_parents'])) data-parent="{{ $field['option_parents'][$value] ?? '' }}" @endif
+                                                @selected((string) $field['value'] === (string) $value)>{{ $label }}</option>
                                     @endforeach
                                 </select>
 
@@ -231,6 +234,33 @@
 
         select.addEventListener('change', render);
         render();
+    });
+
+    document.querySelectorAll('select[data-depends-on]').forEach((select) => {
+        const parent = document.getElementById('field-' + select.dataset.dependsOn);
+
+        if (!parent) {
+            return;
+        }
+
+        const options = Array.from(select.querySelectorAll('option[data-parent]'));
+
+        const apply = () => {
+            const value = parent.value;
+
+            options.forEach((option) => {
+                const matches = option.dataset.parent === value;
+                option.hidden = !matches;
+                option.disabled = !matches;
+            });
+
+            if (select.selectedOptions[0]?.disabled) {
+                select.value = '';
+            }
+        };
+
+        parent.addEventListener('change', apply);
+        apply();
     });
 
     document.querySelectorAll('[data-image-input]').forEach((input) => {

@@ -30,6 +30,7 @@ class Ruangan extends Model
         'updated_by',
         'tenant_id',
         'kelas_id',
+        'level_id',
         'room_code',
         'room_name',
     ];
@@ -45,5 +46,13 @@ class Ruangan extends Model
     public function kelas(): BelongsTo
     {
         return $this->belongsTo(\Modules\Kelas\Models\Kelas::class, 'kelas_id');
+    }
+
+    /**
+     * Related record for the `level_id` column (stored on the central DB).
+     */
+    public function level(): BelongsTo
+    {
+        return $this->belongsTo(\Modules\Level\Models\Level::class, 'level_id');
     }
 }
