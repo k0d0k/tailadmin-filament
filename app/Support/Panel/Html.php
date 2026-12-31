@@ -62,24 +62,33 @@ class Html
 
     /**
      * Resolve a label that is either a plain string or a per-locale map
-     * (['id' => ..., 'en' => ..., 'ar' => ...]) against the active locale, with
-     * a fallback chain (locale → id → en → first value).
+     * (['id' => ..., 'en' => ..., 'ar' => ...]) against the active locale.
      */
     public static function label(mixed $label): string
     {
-        if (is_array($label)) {
+        return self::value($label);
+    }
+
+    /**
+     * Resolve a translatable value that is either a plain string or a
+     * per-locale map (['id' => ..., 'en' => ..., 'ar' => ...]) against the
+     * active locale, with a fallback chain (locale → id → en → first value).
+     */
+    public static function value(mixed $value): string
+    {
+        if (is_array($value)) {
             $locale = app()->getLocale();
 
             foreach ([$locale, 'id', 'en', 'ar'] as $candidate) {
-                if (filled($label[$candidate] ?? null)) {
-                    return (string) $label[$candidate];
+                if (filled($value[$candidate] ?? null)) {
+                    return (string) $value[$candidate];
                 }
             }
 
-            return (string) (reset($label) ?: '');
+            return (string) (reset($value) ?: '');
         }
 
-        return (string) $label;
+        return (string) $value;
     }
 
     public static function truncate(?string $value, int $limit = 60): string

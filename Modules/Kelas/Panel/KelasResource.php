@@ -32,13 +32,13 @@ class KelasResource extends PanelResource
                     'title' => ['id' => 'Jenjang', 'en' => 'Level', 'ar' => 'مستوى'],
                     'orderable' => true,
                     // Menampilkan nama level dari relasi (fallback ke level_id jika kosong)
-                    'value' => fn ($r) => Html::text((string) ($r->level?->name ?? $r->level_id)),
+                    'value' => fn ($r) => Html::text(Html::label($r->level?->name) ?: (string) $r->level_id),
                 ],
                 [
                     'data' => 'name',
                     'title' => ['id' => 'Kelas', 'en' => 'Class', 'ar' => 'فصل'],
                     'orderable' => true,
-                    'value' => fn ($r) => Html::text((string) $r->name),
+                    'value' => fn ($r) => Html::text(Html::label($r->name)),
                 ],
             ],
             'search' => ['slug', 'level_id', 'name'],
@@ -48,7 +48,7 @@ class KelasResource extends PanelResource
                     'name' => 'level_id',
                     'label' => ['id' => 'Jenjang', 'en' => 'Level', 'ar' => 'مستوى'],
                     'type' => 'select',
-                    'options' => fn () => Level::query()->pluck('name', 'id')->toArray(),
+                    'options' => fn () => self::levelOptions(),
                 ],
             ],
             'fields' => [
@@ -56,7 +56,7 @@ class KelasResource extends PanelResource
                     'name' => 'level_id',
                     'label' => ['id' => 'Jenjang', 'en' => 'Level', 'ar' => 'مستوى'],
                     'type' => 'select',
-                    'options' => fn () => Level::query()->pluck('name', 'id')->toArray(),
+                    'options' => fn () => self::levelOptions(),
                     'rules' => ['required', 'exists:levels,id'], // Sesuaikan nama tabel jika bukan 'levels'
                     'update_rules' => [],
                     'col' => 'half',
@@ -66,6 +66,7 @@ class KelasResource extends PanelResource
                     'name' => 'name',
                     'label' => ['id' => 'Kelas', 'en' => 'Class', 'ar' => 'فصل'],
                     'type' => 'text',
+                    'translatable' => true,
                     'rules' => ['required', 'string', 'max:255'],
                     'update_rules' => [],
                     'col' => 'half',
@@ -74,5 +75,18 @@ class KelasResource extends PanelResource
             ],
             'default_sort' => ['level_id', 'asc'],
         ];
+    }
+
+    /**
+     * Level options keyed by id, resolved against the active locale.
+     *
+     * @return array<string, string>
+     */
+    protected static function levelOptions(): array
+    {
+        return Level::query()
+            ->get()
+            ->mapWithKeys(fn (Level $level) => [$level->id => Html::label($level->name)])
+            ->all();
     }
 }

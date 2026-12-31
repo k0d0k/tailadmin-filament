@@ -2,6 +2,7 @@
 
 namespace App\Models\Concerns;
 
+use App\Support\Panel\Html;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
@@ -25,7 +26,9 @@ trait HasSlug
         $source = trim((string) ($this->slug ?? ''));
 
         if ($source === '') {
-            $source = (string) $this->{$this->slugSource()};
+            // The source column may be translatable (a per-locale array), so
+            // resolve it against the active locale before slugifying.
+            $source = trim(Html::value($this->{$this->slugSource()}));
         }
 
         $base = Str::slug($source) ?: 'item';

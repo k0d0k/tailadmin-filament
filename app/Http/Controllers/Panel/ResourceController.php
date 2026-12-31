@@ -247,6 +247,16 @@ class ResourceController extends Controller
         [$headers, $rows] = $this->readCsv($request->file('file')->getRealPath());
         $map = $this->importColumnMap($definition, $headers);
 
+        $translatable = [];
+
+        foreach ($definition['fields'] as $field) {
+            if ($field['translatable'] ?? false) {
+                $translatable[$field['name']] = true;
+            }
+        }
+
+        $defaultLocale = config('panel.default_locale');
+
         $imported = 0;
         $skipped = 0;
         $errors = [];
@@ -260,7 +270,15 @@ class ResourceController extends Controller
 
             foreach ($map as $index => $column) {
                 $value = isset($row[$index]) ? trim((string) $row[$index]) : '';
-                $attributes[$column] = $value === '' ? null : $value;
+
+                if ($value === '') {
+                    $attributes[$column] = null;
+                } elseif (isset($translatable[$column])) {
+                    // Translatable columns only receive one language on import.
+                    $attributes[$column] = [$defaultLocale => $value];
+                } else {
+                    $attributes[$column] = $value;
+                }
 
                 if ($value !== '') {
                     $empty = false;
@@ -443,6 +461,7 @@ class ResourceController extends Controller
             'definition' => $definition,
             'title' => Html::label($definition['title']),
             'singular' => Html::label($definition['singular']),
+            'locales' => config('panel.locales', []),
         ];
     }
 
@@ -490,6 +509,13 @@ class ResourceController extends Controller
 
             $value = $record ? data_get($record, $field['name']) : old($field['name']);
 
+            if ($field['translatable'] ?? false) {
+                $field['value'] = is_array($value) ? $value : [];
+                $field['required'] = in_array('required', $field['rules'] ?? [], true);
+
+                return $field;
+            }
+
             if ($field['type'] === 'multiselect') {
                 $value = collect($value ?? [])->map(fn ($item) => is_object($item) ? $item->getAttribute('name') : $item)->all();
             }
@@ -527,10 +553,27 @@ class ResourceController extends Controller
                 $fieldRules = $field['update_rules'];
             }
 
-            $rules[$field['name']] = array_map(
+            $fieldRules = array_map(
                 fn ($rule) => is_string($rule) ? str_replace('{id}', (string) $record?->getKey(), $rule) : $rule,
                 $fieldRules,
             );
+
+            // Translatable fields validate per locale; only the default locale
+            // is required, the remaining languages stay optional.
+            if ($field['translatable'] ?? false) {
+                $default = config('panel.default_locale');
+                $rules[$field['name']] = ['array'];
+
+                foreach (array_keys(config('panel.locales', [])) as $locale) {
+                    $rules["{$field['name']}.{$locale}"] = $locale === $default
+                        ? $fieldRules
+                        : array_values(array_filter($fieldRules, fn ($rule) => $rule !== 'required'));
+                }
+
+                continue;
+            }
+
+            $rules[$field['name']] = $fieldRules;
         }
 
         return $rules;

@@ -106,6 +106,7 @@ return [
         'server_side_hint' => 'Data dimuat secara server-side dengan DataTables',
         'confirm_title' => 'Konfirmasi',
         'confirm_delete' => 'Hapus data ini?',
+        'confirm_delete_detail' => 'Hapus data ini? Tindakan ini tidak dapat dibatalkan.',
         'confirm_delete_yes' => 'Ya, hapus',
         'created' => ':name berhasil dibuat.',
         'updated' => ':name berhasil diperbarui.',

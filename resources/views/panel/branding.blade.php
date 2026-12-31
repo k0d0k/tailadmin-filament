@@ -145,28 +145,3 @@
         </form>
     </div>
 @endsection
-
-@push('scripts')
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            var tabs = document.querySelectorAll('[data-locale-tab]');
-            var panels = document.querySelectorAll('[data-locale-panel]');
-
-            function activate(locale) {
-                tabs.forEach(function (tab) {
-                    tab.dataset.active = tab.dataset.localeTab === locale ? 'true' : 'false';
-                });
-
-                panels.forEach(function (panel) {
-                    panel.classList.toggle('hidden', panel.dataset.localePanel !== locale);
-                });
-            }
-
-            tabs.forEach(function (tab) {
-                tab.addEventListener('click', function () {
-                    activate(tab.dataset.localeTab);
-                });
-            });
-        });
-    </script>
-@endpush

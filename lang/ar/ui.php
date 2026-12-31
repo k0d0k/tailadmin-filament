@@ -106,6 +106,7 @@ return [
         'server_side_hint' => 'يتم تحميل البيانات من الخادم عبر DataTables',
         'confirm_title' => 'تأكيد',
         'confirm_delete' => 'حذف هذا السجل؟',
+        'confirm_delete_detail' => 'هل تريد حذف هذا السجل؟ لا يمكن التراجع عن هذا الإجراء.',
         'confirm_delete_yes' => 'نعم، احذف',
         'created' => 'تم إنشاء :name بنجاح.',
         'updated' => 'تم تحديث :name بنجاح.',

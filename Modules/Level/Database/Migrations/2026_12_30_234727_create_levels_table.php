@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('levels', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->string('slug')->unique();
-            $table->string('name');
+            $table->json('name');
             $table->timestamps();
             $table->unsignedBigInteger('created_by')->nullable()->index();
             $table->unsignedBigInteger('updated_by')->nullable()->index();

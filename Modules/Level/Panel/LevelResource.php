@@ -29,14 +29,14 @@ class LevelResource extends PanelResource
             'database' => 'central',
             'query' => fn (): Builder => Level::query(),
             'columns' => [
-                ['data' => 'name', 'title' => ['id' => 'Jenjang', 'en' => 'Level', 'ar' => 'مستوى'], 'orderable' => true, 'value' => fn ($r) => Html::text((string) $r->name)],
+                ['data' => 'name', 'title' => ['id' => 'Jenjang', 'en' => 'Level', 'ar' => 'مستوى'], 'orderable' => true, 'value' => fn ($r) => Html::text(Html::label($r->name))],
             ],
             'search' => ['slug', 'name'],
             'filters' => [
 
             ],
             'fields' => [
-                ['name' => 'name', 'label' => ['id' => 'Jenjang', 'en' => 'Level', 'ar' => 'مستوى'], 'type' => 'text', 'rules' => ['required', 'string', 'max:255'], 'update_rules' => [], 'col' => 'half', 'help' => null],
+                ['name' => 'name', 'label' => ['id' => 'Jenjang', 'en' => 'Level', 'ar' => 'مستوى'], 'type' => 'text', 'translatable' => true, 'rules' => ['required', 'string', 'max:255'], 'update_rules' => [], 'col' => 'half', 'help' => null],
             ],
             'default_sort' => ['name', 'asc'],
         ];

@@ -371,6 +371,20 @@ table.ta-table thead th.dt-ordering-desc::after {
     min-height: 1rem;
 }
 
+/* Full-width listing: the table spans the whole card, so only the toolbars
+   around it keep the horizontal rhythm of the card header. */
+[data-datatable] .dt-layout-row {
+    @apply px-5;
+}
+
+[data-datatable] .dt-layout-row:first-child {
+    @apply pt-5;
+}
+
+[data-datatable] .dt-layout-row:last-child {
+    @apply pb-5;
+}
+
 /* ==========================================================================
    Sidebar positioning (direction aware)
    The drawer is hidden off-canvas on small screens and pinned on desktop.

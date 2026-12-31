@@ -514,6 +514,42 @@ function initIconPickers() {
 }
 
 /* --------------------------------------------------------------------------
+ * Language tabs (multi-language field groups)
+ * ------------------------------------------------------------------------ */
+function initLocaleTabs() {
+    const groups = document.querySelectorAll('[data-locale-group]');
+    const scopes = groups.length ? groups : [document];
+
+    scopes.forEach((scope) => {
+        const tabs = scope.querySelectorAll('[data-locale-tab]');
+        const panels = scope.querySelectorAll('[data-locale-panel]');
+        if (!tabs.length) {
+            return;
+        }
+
+        const activate = (locale) => {
+            tabs.forEach((tab) => {
+                tab.dataset.active = tab.dataset.localeTab === locale ? 'true' : 'false';
+            });
+
+            panels.forEach((panel) => {
+                panel.classList.toggle('hidden', panel.dataset.localePanel !== locale);
+            });
+        };
+
+        tabs.forEach((tab) => {
+            tab.addEventListener('click', () => activate(tab.dataset.localeTab));
+        });
+
+        // Reveal the panel that holds a validation error, if any.
+        const errorPanel = Array.from(panels).find((panel) => panel.querySelector('[class*="text-error-500"]'));
+        if (errorPanel) {
+            activate(errorPanel.dataset.localePanel);
+        }
+    });
+}
+
+/* --------------------------------------------------------------------------
  * Nested menu builder (drag & drop, dependency free)
  * ------------------------------------------------------------------------ */
 function initMenuBuilder() {
@@ -1186,6 +1222,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initDataTables();
     initRowActions();
     initIconPickers();
+    initLocaleTabs();
     initMenuBuilder();
     initLightbox();
     initImportForms();

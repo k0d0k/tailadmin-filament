@@ -58,21 +58,19 @@
             </div>
         @endif
 
-        <div class="p-5">
-            <div class="overflow-x-auto">
-                <div
-                    data-datatable
-                    data-endpoint="{{ route('panel.index', $resourceKey) }}"
-                    data-export-base="{{ route('panel.export', [$resourceKey, '__FORMAT__']) }}"
-                    data-order='@json($order)'
-                    data-page-length="10"
-                >
-                    <script type="application/json" data-dt-columns>@json($columns)</script>
+        <div class="overflow-x-auto">
+            <div
+                data-datatable
+                data-endpoint="{{ route('panel.index', $resourceKey) }}"
+                data-export-base="{{ route('panel.export', [$resourceKey, '__FORMAT__']) }}"
+                data-order='@json($order)'
+                data-page-length="10"
+            >
+                <script type="application/json" data-dt-columns>@json($columns)</script>
 
-                    <table class="ta-table w-full min-w-[760px]">
-                        <thead></thead>
-                    </table>
-                </div>
+                <table class="ta-table w-full">
+                    <thead></thead>
+                </table>
             </div>
         </div>
     </div>

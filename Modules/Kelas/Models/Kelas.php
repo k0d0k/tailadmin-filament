@@ -32,6 +32,13 @@ class Kelas extends Model
     ];
 
     /**
+     * @var array<string, string>
+     */
+    protected $casts = [
+        'name' => 'array',
+    ];
+
+    /**
      * Attribute the slug is generated from.
      */
     protected string $slugFrom = 'name';

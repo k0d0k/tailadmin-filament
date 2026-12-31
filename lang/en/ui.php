@@ -106,6 +106,7 @@ return [
         'server_side_hint' => 'Data is loaded server-side with DataTables',
         'confirm_title' => 'Confirmation',
         'confirm_delete' => 'Delete this record?',
+        'confirm_delete_detail' => 'Delete this record? This action cannot be undone.',
         'confirm_delete_yes' => 'Yes, delete',
         'created' => ':name created successfully.',
         'updated' => ':name updated successfully.',
