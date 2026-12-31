@@ -287,6 +287,18 @@ return [
         'hint' => 'Read-only log of who changed what, when and from where.',
     ],
 
+    'tools' => [
+        'title' => 'Tools',
+        'subtitle' => 'Export table migrations and data seeders automatically',
+        'hint' => 'Choose a database and table, then download its structure migration or data seeder.',
+        'connection' => 'Connection',
+        'table' => 'Table',
+        'no_tables' => 'No tables on this connection.',
+        'export_migration' => 'Export Migration',
+        'export_seeder' => 'Export Seeder',
+        'warning' => 'The seeder contains every row of the table. Review it before running.',
+    ],
+
     'roles' => [
         'title' => 'Roles',
         'subtitle' => 'Manage roles and their access to the panel menus',

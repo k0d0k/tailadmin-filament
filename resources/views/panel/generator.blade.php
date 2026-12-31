@@ -148,7 +148,7 @@
                         </div>
                     </div>
                 </div>
-                <div data-options-cell>
+                <div data-options-cell class="hidden">
                     <label class="ta-label">{{ __('ui.generator.dropdown_options') }}</label>
                     <input type="text" name="fields[__IDX__][options]" class="ta-input" placeholder="draft, published">
                 </div>
@@ -211,7 +211,7 @@
 
             const isTable = typeSelect.value === 'select_table';
             relationCell?.classList.toggle('hidden', !isTable);
-            optionsCell?.classList.toggle('hidden', isTable);
+            optionsCell?.classList.toggle('hidden', typeSelect.value !== 'select');
 
             if (!isTable) return;
 

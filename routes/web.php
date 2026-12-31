@@ -14,6 +14,7 @@ use App\Http\Controllers\Panel\ProfileController;
 use App\Http\Controllers\Panel\ReportBuilderController;
 use App\Http\Controllers\Panel\ResourceController;
 use App\Http\Controllers\Panel\RoleController;
+use App\Http\Controllers\Panel\ToolsController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/panel');
@@ -67,6 +68,10 @@ Route::middleware(['auth', 'tenant'])->group(function () {
     Route::get('panel/audit', [AuditController::class, 'index'])->name('panel.audit');
     Route::get('panel/audit/export/{format}', [AuditController::class, 'export'])
         ->where('format', 'csv|xlsx')->name('panel.audit.export');
+
+    Route::get('panel/tools', [ToolsController::class, 'index'])->name('panel.tools');
+    Route::get('panel/tools/export/{type}', [ToolsController::class, 'download'])
+        ->where('type', 'migration|seeder')->name('panel.tools.export');
 
     Route::get('panel/{resource}/export/{format}', [ResourceController::class, 'export'])->name('panel.export');
     Route::post('panel/{resource}/import', [ResourceController::class, 'import'])->name('panel.import');

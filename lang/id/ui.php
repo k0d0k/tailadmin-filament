@@ -287,6 +287,18 @@ return [
         'hint' => 'Catatan hanya-baca tentang siapa mengubah apa, kapan dan dari mana.',
     ],
 
+    'tools' => [
+        'title' => 'Tools',
+        'subtitle' => 'Ekspor migrasi tabel dan data/seeder secara otomatis',
+        'hint' => 'Pilih database dan tabel, lalu unduh migration struktur atau seeder datanya.',
+        'connection' => 'Koneksi',
+        'table' => 'Tabel',
+        'no_tables' => 'Tidak ada tabel pada koneksi ini.',
+        'export_migration' => 'Ekspor Migrasi',
+        'export_seeder' => 'Ekspor Seeder',
+        'warning' => 'Seeder berisi seluruh data tabel. Periksa kembali sebelum dijalankan.',
+    ],
+
     'roles' => [
         'title' => 'Role',
         'subtitle' => 'Kelola role dan aksesnya terhadap menu panel',
